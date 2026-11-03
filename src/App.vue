@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
 </script>
 
 <template>
   <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+    <h2> Common header</h2>
 
-    <div class="wrapper">
+    <!-- <div class="wrapper">
       <HelloWorld msg="You did it!" />
-    </div>
+    </div> -->
   </header>
-
+  
+  <nav>
+    <RouterLink to="/">Go to Home</RouterLink>
+    <RouterLink to="/catalog">Go to catalog</RouterLink>
+  </nav>
   <main>
-    <TheWelcome />
+    <RouterView />
   </main>
+
 </template>
 
 <style scoped>
