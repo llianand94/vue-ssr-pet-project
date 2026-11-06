@@ -13,6 +13,7 @@
   <nav>
     <RouterLink to="/">Go to Home</RouterLink>
     <RouterLink to="/catalog">Go to catalog</RouterLink>
+    <RouterLink to="/part/brake-pads-bosch">Existed parts</RouterLink>
   </nav>
   <main>
     <RouterView />

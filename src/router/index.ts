@@ -1,12 +1,14 @@
 import HomeView from '@/views/HomeView.vue';
 import CatalogView from '../views/CatalogView.vue';
-import { createRouter, createWebHistory, type RouterHistory } from 'vue-router';
+import { createRouter, type RouterHistory } from 'vue-router';
+import PartView from '@/views/PartView.vue';
 
 export function createAppRouter (history: RouterHistory) {
 return createRouter({
   history,
   routes: [
     { path: '/', name: 'home', component: HomeView },
+    { path: '/part/:slug', name: 'part', component: PartView },
     { path: '/catalog', name: 'catalog', component: CatalogView },
   ]
 })}
