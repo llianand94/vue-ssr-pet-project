@@ -1,6 +1,8 @@
 import type { Category, PartsPage } from "@/types/catalog";
 import type { Part } from "@/types/part";
 import { normalizeLimit } from "@/config/catalog";
+import type { VehicleFilter } from "@/types/vehicle";
+import { VEHICLES, vehiclesMatching } from "./vehicles";
 
 const TEMPLATES = [
   {
@@ -65,6 +67,22 @@ const MOCK_PARTS: Part[] = [
 
 const ALL_PARTS: Part[] = [...MOCK_PARTS, ...GENERATED];
 
+// fitment: which vehicles a part fits (the part <-> vehicle link table).
+// Deterministic on purpose: the same on the server and in the browser.
+const FITMENT: Record<string, string[]> = Object.fromEntries(
+  ALL_PARTS.map((p, pi) => [
+    p.id,
+    VEHICLES.filter((_, vi) => pi < 2 || (pi + vi * 3) % 4 < 2).map((v) => v.id),
+  ]),
+);
+
+// keeps only the parts that fit at least one vehicle matching the filter
+function filterByVehicle(list: Part[], f?: VehicleFilter): Part[] {
+  if (!f || (!f.make && !f.model && !f.vehicleId)) return list;
+  const ids = new Set(vehiclesMatching(f).map((v) => v.id));
+  return list.filter((p) => FITMENT[p.id]?.some((id) => ids.has(id)));
+}
+
 // static for now; becomes an API call (getCategories) when parts-api exists
 export const CATEGORIES: Category[] = [
   { slug: "brakes", name: "Brakes" },
@@ -96,21 +114,23 @@ function paginate(list: Part[], page: number, limit?: number): PartsPage {
 // catalog listing: filter by category only
 export async function getParts(params: {
   category?: string;
+  vehicle?: VehicleFilter;
   page?: number;
   limit?: number;
 }): Promise<PartsPage> {
-  const { category, page = 1, limit } = params;
+  const { category, vehicle, page = 1, limit } = params;
   const list = category ? ALL_PARTS.filter((p) => p.categorySlug === category) : ALL_PARTS;
-  return paginate(list, page, limit);
+  return paginate(filterByVehicle(list, vehicle), page, limit);
 }
 
 // search: by normalized part number (prefix) or by name
 export async function searchParts(params: {
   q: string;
+  vehicle?: VehicleFilter;
   page?: number;
   limit?: number;
 }): Promise<PartsPage> {
-  const { q, page = 1, limit } = params;
+  const { q, vehicle, page = 1, limit } = params;
   const nq = normalize(q);
   // nothing searchable (empty or only separators): never return the whole catalog
   if (!nq) return paginate([], page, limit);
@@ -118,5 +138,5 @@ export async function searchParts(params: {
   const list = ALL_PARTS.filter(
     (p) => normalize(p.partNumber).startsWith(nq) || p.name.toLowerCase().includes(lq),
   );
-  return paginate(list, page, limit);
+  return paginate(filterByVehicle(list, vehicle), page, limit);
 }
