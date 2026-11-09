@@ -3,12 +3,14 @@ import CatalogView from '../views/CatalogView.vue';
 import { createRouter, type RouterHistory } from 'vue-router';
 import PartView from '@/views/PartView.vue';
 import NotExistView from '@/views/NotExistView.vue';
+import SearchView from '@/views/SearchView.vue';
 
 export function createAppRouter (history: RouterHistory) {
 return createRouter({
   history,
   routes: [
     { path: '/', name: 'home', component: HomeView },
+    { path: '/search', name: 'search', component: SearchView },
     { path: '/part/:slug', name: 'part', component: PartView },
     { path: '/catalog/:category?', name: 'catalog', component: CatalogView },
     { path: '/:pathMatch(.*)*', name: 'all', component: NotExistView }

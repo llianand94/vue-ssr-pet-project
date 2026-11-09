@@ -2,6 +2,7 @@ import { getParts } from "@/api/parts";
 import type { Part } from "@/types/part";
 import { defineStore } from "pinia";
 
+// the catalog listing (by category); search has its own store
 export const useCatalogStore = defineStore("catalogStore", {
   state: () => ({
     items: [] as Part[],

@@ -80,34 +80,38 @@ export async function getPart(slug: string): Promise<Part | null> {
 
 const normalize = (s: string) => s.toUpperCase().replace(/[\s\-/.]/g, "");
 
+// shared by the list and the search; the API enforces page sizes itself,
+// never trust the client
+function paginate(list: Part[], page: number, limit?: number): PartsPage {
+  const pageSize = normalizeLimit(limit);
+  const start = (page - 1) * pageSize;
+  return { items: list.slice(start, start + pageSize), total: list.length, page, pageSize };
+}
+
+// catalog listing: filter by category only
 export async function getParts(params: {
   category?: string;
-  q?: string;
   page?: number;
   limit?: number;
 }): Promise<PartsPage> {
-  const { category, q, page = 1 } = params;
-  // the API enforces the allowed sizes itself, never trust the client
-  const pageSize = normalizeLimit(params.limit);
-
-  let result = ALL_PARTS;
-  if (category) result = result.filter((p) => p.categorySlug === category);
-  if (q) {
-    const nq = normalize(q);
-    const lq = q.toLowerCase();
-    result = result.filter(
-      (p) =>
-        normalize(p.partNumber).startsWith(nq) ||
-        p.name.toLowerCase().includes(lq)
-    );
-  }
-  const total = result.length;
-  const start = (page - 1) * pageSize;
-  return {
-    items: result.slice(start, start + pageSize),
-    total,
-    page,
-    pageSize,
-  };
+  const { category, page = 1, limit } = params;
+  const list = category ? ALL_PARTS.filter((p) => p.categorySlug === category) : ALL_PARTS;
+  return paginate(list, page, limit);
 }
 
+// search: by normalized part number (prefix) or by name
+export async function searchParts(params: {
+  q: string;
+  page?: number;
+  limit?: number;
+}): Promise<PartsPage> {
+  const { q, page = 1, limit } = params;
+  const nq = normalize(q);
+  // nothing searchable (empty or only separators): never return the whole catalog
+  if (!nq) return paginate([], page, limit);
+  const lq = q.trim().toLowerCase();
+  const list = ALL_PARTS.filter(
+    (p) => normalize(p.partNumber).startsWith(nq) || p.name.toLowerCase().includes(lq),
+  );
+  return paginate(list, page, limit);
+}

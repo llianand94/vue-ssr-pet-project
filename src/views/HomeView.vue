@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import SearchForm from '@/components/SearchForm.vue'
 </script>
 
 <template>
-  <h1>Home</h1>
+  <section>
+    <h1>Home</h1>
+    <SearchForm />
+  </section>
 </template>

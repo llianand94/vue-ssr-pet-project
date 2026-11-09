@@ -13,8 +13,6 @@ export async function render(url: string) {
   const html = await renderToString(app, ctx);
   const isNoRoute = router.currentRoute.value.matched[0]?.name === "all";
   
-  // DEV entry-server.ts, after renderToString
-  console.log("[render]", url, "notFound:", ctx.notFound, 'isNoRoute', isNoRoute);
   return {
     html,
     state: pinia.state.value,

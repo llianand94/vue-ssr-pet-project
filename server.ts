@@ -30,7 +30,6 @@ app.use("*all", async (req, res) => {
       .replace("<!--ssr-outlet-->", html)
       .replace("</body>", `${stateScript}</body>`);
 
-    console.log("[server]", url, "→", notFound ? 404 : 200);
     res.status(notFound ? 404 : 200).set({ "Content-Type": "text/html" }).send(page);
   } catch (e) {
     vite.ssrFixStacktrace(e as Error);

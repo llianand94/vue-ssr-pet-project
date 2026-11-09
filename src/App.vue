@@ -12,6 +12,7 @@
   
   <nav>
     <RouterLink to="/">Go to Home</RouterLink>
+    <RouterLink to="/search">Search</RouterLink>
     <RouterLink to="/catalog/brakes">Go to catalog</RouterLink>
     <RouterLink to="/part/brake-pads-bosch">Existed parts</RouterLink>
     <!-- TODO remove then, DEV goal -->
