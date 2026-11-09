@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { usePartStore } from '@/stores/parts';
+import { useSeoMeta } from '@unhead/vue';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -13,6 +14,14 @@ const ssrContext = import.meta.env.SSR
 const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
 
+useSeoMeta({
+  title: () =>
+    part.value
+      ? `${part.value.name}, ${part.value.brand} (${part.value.partNumber})`
+      : 'Part not found',
+  description: () => part.value?.description,
+  robots: () => (part.value ? undefined : 'noindex'),
+})
 // server: data is loaded before rendering and goes into window.__PINIA__
 onServerPrefetch(async () => {
   await store.fetchPart(slug.value)

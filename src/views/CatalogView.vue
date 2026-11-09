@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, useSSRContext, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useSeoMeta } from '@unhead/vue'
 import { CATEGORIES } from '@/api/parts'
 import PartsResults from '@/components/PartsResults.vue'
 import { useListQuery } from '@/hooks/useListQuery'
@@ -21,6 +22,20 @@ const category = computed(() =>
 const unknownCategory = computed(
   () => !!category.value && !CATEGORIES.some((c) => c.slug === category.value),
 )
+
+const categoryName = computed(
+  () => CATEGORIES.find((c) => c.slug === category.value)?.name ?? 'Catalog',
+)
+
+useSeoMeta({
+  title: () =>
+    unknownCategory.value
+      ? 'Category not found'
+      : `${categoryName.value}${page.value > 1 ? `, page ${page.value}` : ''}`,
+  description: () =>
+    unknownCategory.value ? undefined : `${categoryName.value}: browse parts by category.`,
+  robots: () => (unknownCategory.value ? 'noindex' : undefined),
+})
 
 function load() {
   // unknown category: nothing to fetch

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
+import { useSeoMeta } from '@unhead/vue';
 
 const route = useRoute();
+
+useSeoMeta({ title: 'Page not found', robots: 'noindex' });
 </script>
 
 <template>

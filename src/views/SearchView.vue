@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useSeoMeta } from '@unhead/vue'
 import PartsResults from '@/components/PartsResults.vue'
 import SearchForm from '@/components/SearchForm.vue'
 import { useListQuery } from '@/hooks/useListQuery'
@@ -11,6 +12,13 @@ const store = useSearchStore()
 const { page, limit } = useListQuery()
 
 const q = computed(() => String(route.query.q ?? '').trim())
+
+useSeoMeta({
+  title: () => (q.value ? `Search: ${q.value}` : 'Search'),
+  description: () => (q.value ? `Search results for “${q.value}”.` : 'Search parts by number or name.'),
+  // an empty search page has nothing to index
+  robots: () => (q.value ? undefined : 'noindex'),
+})
 
 function load() {
   // empty query: nothing to search, do not fetch
