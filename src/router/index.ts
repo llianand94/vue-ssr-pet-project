@@ -10,7 +10,7 @@ return createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView },
     { path: '/part/:slug', name: 'part', component: PartView },
-    { path: '/catalog', name: 'catalog', component: CatalogView },
+    { path: '/catalog/:category?', name: 'catalog', component: CatalogView },
     { path: '/:pathMatch(.*)*', name: 'all', component: NotExistView }
   ]
 })}

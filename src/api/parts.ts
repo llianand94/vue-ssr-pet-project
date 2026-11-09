@@ -1,5 +1,6 @@
-import type { PartsPage } from "@/types/catalog";
+import type { Category, PartsPage } from "@/types/catalog";
 import type { Part } from "@/types/part";
+import { normalizeLimit } from "@/config/catalog";
 
 const TEMPLATES = [
   {
@@ -64,20 +65,30 @@ const MOCK_PARTS: Part[] = [
 
 const ALL_PARTS: Part[] = [...MOCK_PARTS, ...GENERATED];
 
+// static for now; becomes an API call (getCategories) when parts-api exists
+export const CATEGORIES: Category[] = [
+  { slug: "brakes", name: "Brakes" },
+  { slug: "filters", name: "Filters" },
+  { slug: "engine", name: "Engine" },
+  { slug: "suspension", name: "Suspension" },
+];
+
 export async function getPart(slug: string): Promise<Part | null> {
   await new Promise((resolve) => setTimeout(resolve, 100)); // simulate network, TODO
   return ALL_PARTS.find((p) => p.slug === slug) ?? null;
 }
 
-const PAGE_SIZE = 6;
 const normalize = (s: string) => s.toUpperCase().replace(/[\s\-/.]/g, "");
 
 export async function getParts(params: {
   category?: string;
   q?: string;
   page?: number;
+  limit?: number;
 }): Promise<PartsPage> {
   const { category, q, page = 1 } = params;
+  // the API enforces the allowed sizes itself, never trust the client
+  const pageSize = normalizeLimit(params.limit);
 
   let result = ALL_PARTS;
   if (category) result = result.filter((p) => p.categorySlug === category);
@@ -91,12 +102,12 @@ export async function getParts(params: {
     );
   }
   const total = result.length;
-  const start = (page - 1) * PAGE_SIZE;
+  const start = (page - 1) * pageSize;
   return {
-    items: result.slice(start, start + PAGE_SIZE),
+    items: result.slice(start, start + pageSize),
     total,
     page,
-    pageSize: PAGE_SIZE,
+    pageSize,
   };
 }
 
