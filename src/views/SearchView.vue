@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useSeoMeta } from '@unhead/vue'
+import { useHead, useSeoMeta } from '@unhead/vue'
+import { absoluteUrl, listCanonical } from '@/config/site'
 import PartsResults from '@/components/PartsResults.vue'
 import SearchForm from '@/components/SearchForm.vue'
 import { useListQuery } from '@/hooks/useListQuery'
@@ -19,6 +20,17 @@ useSeoMeta({
   // an empty search page has nothing to index
   robots: () => (q.value ? undefined : 'noindex'),
 })
+
+useHead(() => ({
+  link: [
+    {
+      rel: 'canonical',
+      href: q.value
+        ? listCanonical('/search', page.value, limit.value, { q: q.value })
+        : absoluteUrl('/search'),
+    },
+  ],
+}))
 
 function load() {
   // empty query: nothing to search, do not fetch

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { usePartStore } from '@/stores/parts';
-import { useSeoMeta } from '@unhead/vue';
+import { useHead, useSeoMeta } from '@unhead/vue';
+import { absoluteUrl } from '@/config/site';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -22,6 +23,37 @@ useSeoMeta({
   description: () => part.value?.description,
   robots: () => (part.value ? undefined : 'noindex'),
 })
+const canonical = computed(() => (part.value ? absoluteUrl(`/part/${part.value.slug}`) : undefined))
+
+// structured data for search engines; "<" is escaped so the JSON cannot close the tag
+const jsonLd = computed(() => {
+  const p = part.value
+  if (!p) return undefined
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.description,
+    mpn: p.partNumber,
+    brand: { '@type': 'Brand', name: p.brand },
+    url: canonical.value,
+    // price null means "on request": no offer is published
+    ...(p.price !== null && {
+      offers: {
+        '@type': 'Offer',
+        price: p.price.toFixed(2),
+        priceCurrency: 'EUR',
+        url: canonical.value,
+      },
+    }),
+  }).replace(/</g, '\\u003c')
+})
+
+useHead(() => ({
+  link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
+  script: jsonLd.value ? [{ type: 'application/ld+json', innerHTML: jsonLd.value }] : [],
+}))
+
 // server: data is loaded before rendering and goes into window.__PINIA__
 onServerPrefetch(async () => {
   await store.fetchPart(slug.value)

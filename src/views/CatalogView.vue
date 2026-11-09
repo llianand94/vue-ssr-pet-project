@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onServerPrefetch, useSSRContext, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useSeoMeta } from '@unhead/vue'
+import { useHead, useSeoMeta } from '@unhead/vue'
+import { listCanonical } from '@/config/site'
 import { CATEGORIES } from '@/api/parts'
 import PartsResults from '@/components/PartsResults.vue'
 import { useListQuery } from '@/hooks/useListQuery'
@@ -36,6 +37,21 @@ useSeoMeta({
     unknownCategory.value ? undefined : `${categoryName.value}: browse parts by category.`,
   robots: () => (unknownCategory.value ? 'noindex' : undefined),
 })
+
+useHead(() => ({
+  link: unknownCategory.value
+    ? []
+    : [
+        {
+          rel: 'canonical',
+          href: listCanonical(
+            category.value ? `/catalog/${category.value}` : '/catalog',
+            page.value,
+            limit.value,
+          ),
+        },
+      ],
+}))
 
 function load() {
   // unknown category: nothing to fetch

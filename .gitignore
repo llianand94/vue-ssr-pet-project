@@ -37,3 +37,8 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Environment files (secrets); only the example is committed
+.env
+.env.*
+!.env.example
