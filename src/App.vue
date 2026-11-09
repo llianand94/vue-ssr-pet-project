@@ -14,6 +14,8 @@
     <RouterLink to="/">Go to Home</RouterLink>
     <RouterLink to="/catalog">Go to catalog</RouterLink>
     <RouterLink to="/part/brake-pads-bosch">Existed parts</RouterLink>
+    <!-- TODO remove then, DEV goal -->
+    <RouterLink to="/dasdasd/brake-broken-route">Path to 404</RouterLink>
   </nav>
   <main>
     <RouterView />

@@ -2,6 +2,7 @@ import HomeView from '@/views/HomeView.vue';
 import CatalogView from '../views/CatalogView.vue';
 import { createRouter, type RouterHistory } from 'vue-router';
 import PartView from '@/views/PartView.vue';
+import NotExistView from '@/views/NotExistView.vue';
 
 export function createAppRouter (history: RouterHistory) {
 return createRouter({
@@ -10,5 +11,6 @@ return createRouter({
     { path: '/', name: 'home', component: HomeView },
     { path: '/part/:slug', name: 'part', component: PartView },
     { path: '/catalog', name: 'catalog', component: CatalogView },
+    { path: '/:pathMatch(.*)*', name: 'all', component: NotExistView }
   ]
 })}

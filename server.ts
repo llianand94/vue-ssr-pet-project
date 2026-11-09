@@ -1,39 +1,42 @@
-import fs from 'node:fs/promises'
-import express from 'express'
-import { createServer as createViteServer } from 'vite'
+import fs from "node:fs/promises";
+import express from "express";
+import { createServer as createViteServer } from "vite";
 
-const port = 5173
-const app = express()
+const port = 5173;
+const app = express();
 
 const vite = await createViteServer({
   server: { middlewareMode: true },
-  appType: 'custom',
-})
-app.use(vite.middlewares)
+  appType: "custom",
+});
+app.use(vite.middlewares);
 
-app.use('*all', async (req, res) => {
+app.use("*all", async (req, res) => {
   try {
-    const url = req.originalUrl
+    const url = req.originalUrl;
 
-    let template = await fs.readFile('./index.html', 'utf-8')
-    template = await vite.transformIndexHtml(url, template)
+    let template = await fs.readFile("./index.html", "utf-8");
+    template = await vite.transformIndexHtml(url, template);
 
-    const { render } = await vite.ssrLoadModule('/src/entry-server.ts')
-    const { html, state } = await render(url)
+    const { render } = await vite.ssrLoadModule("/src/entry-server.ts");
+    const { html, state, notFound } = await render(url);
 
     // escape "<" so data containing "</script>" cannot break out of the tag
-    const stateScript = `<script>window.__PINIA__=${JSON.stringify(state).replace(/</g, '\\u003c')}</script>`
+    const stateScript = `<script>window.__PINIA__=${JSON.stringify(
+      state
+    ).replace(/</g, "\\u003c")}</script>`;
 
     const page = template
-      .replace('<!--ssr-outlet-->', html)
-      .replace('</body>', `${stateScript}</body>`)
+      .replace("<!--ssr-outlet-->", html)
+      .replace("</body>", `${stateScript}</body>`);
 
-    res.status(200).set({ 'Content-Type': 'text/html' }).send(page)
+    console.log("[server]", url, "→", notFound ? 404 : 200);
+    res.status(notFound ? 404 : 200).set({ "Content-Type": "text/html" }).send(page);
   } catch (e) {
-    vite.ssrFixStacktrace(e as Error)
-    console.error(e)
-    res.status(500).end((e as Error).message)
+    vite.ssrFixStacktrace(e as Error);
+    console.error(e);
+    res.status(500).end((e as Error).message);
   }
-})
+});
 
-app.listen(port, () => console.log(`http://localhost:${port}`))
+app.listen(port, () => console.log(`http://localhost:${port}`));

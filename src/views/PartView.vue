@@ -1,17 +1,23 @@
-
 <script setup lang="ts">
 import { usePartStore } from '@/stores/parts';
-import { computed, onMounted, onServerPrefetch, watch } from 'vue';
+import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
 
 const route = useRoute('part')
 const store = usePartStore()
 
+const ssrContext = import.meta.env.SSR
+  ? useSSRContext<{ notFound?: boolean }>()
+  : undefined
+
 const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
 
 // server: data is loaded before rendering and goes into window.__PINIA__
-onServerPrefetch(() => store.fetchPart(slug.value))
+onServerPrefetch(async () => {
+  await store.fetchPart(slug.value)
+  if (!part.value && ssrContext) ssrContext.notFound = true
+})
 // browser: the store skips the request if the server already loaded it
 onMounted(() => store.fetchPart(slug.value))
 // browser: navigating between parts reuses this component
@@ -28,6 +34,10 @@ watch(slug, (value) => store.fetchPart(value))
       <p>{{ part.description }}</p>
       <p>{{ part.price === null ? 'Price on request' : `${part.price} €` }}</p>
     </template>
-    <p v-else>Part not found</p>
+    <template v-else>
+      <h1>404</h1>
+      <p>Part not found.</p>
+      <p>Path: {{ route.path }}</p>
+    </template>
   </section>
 </template>
