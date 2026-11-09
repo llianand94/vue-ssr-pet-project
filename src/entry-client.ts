@@ -1,4 +1,3 @@
-import "./assets/main.css";
 import { createWebHistory } from "vue-router";
 import { createApp } from "./app";
 
