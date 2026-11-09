@@ -8,4 +8,5 @@ export interface Part {
   partNumber: string
   // null = price on request
   price: number | null
+  categorySlug: string
 }
