@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 
-const port = 5173;
+const port = Number(process.env.PORT) || 5173;
 const app = express();
 
 const vite = await createViteServer({
@@ -19,7 +19,7 @@ app.use("*all", async (req, res) => {
     template = await vite.transformIndexHtml(url, template);
 
     const { render } = await vite.ssrLoadModule("/src/entry-server.ts");
-    const { html, state, notFound } = await render(url);
+    const { html, headTags, state, notFound } = await render(url);
 
     // escape "<" so data containing "</script>" cannot break out of the tag
     const stateScript = `<script>window.__PINIA__=${JSON.stringify(
@@ -27,6 +27,7 @@ app.use("*all", async (req, res) => {
     ).replace(/</g, "\\u003c")}</script>`;
 
     const page = template
+      .replace("<!--head-tags-->", headTags)
       .replace("<!--ssr-outlet-->", html)
       .replace("</body>", `${stateScript}</body>`);
 

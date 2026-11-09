@@ -1,7 +1,8 @@
 import { createWebHistory } from "vue-router";
+import { createHead } from "@unhead/vue/client";
 import { createApp } from "./app";
 
-const { app, router, pinia } = createApp(createWebHistory());
+const { app, router, pinia } = createApp(createWebHistory(), createHead());
 
 // restore the state the server serialized into the HTML
 if (window.__PINIA__) {

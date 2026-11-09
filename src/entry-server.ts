@@ -1,20 +1,25 @@
 import { createMemoryHistory } from "vue-router";
 import { renderToString } from "vue/server-renderer";
+import { createHead } from "@unhead/vue/server";
 import { createApp } from "./app";
 
 export async function render(url: string) {
-  // fresh app, router and pinia for every request
-  const { app, router, pinia } = createApp(createMemoryHistory());
+  // fresh app, router, pinia and head for every request
+  const head = createHead();
+  const { app, router, pinia } = createApp(createMemoryHistory(), head);
 
   await router.push(url);
 
   await router.isReady();
   const ctx: { notFound?: boolean } = {};
   const html = await renderToString(app, ctx);
+  // tags collected from useHead()/useSeoMeta() while rendering
+  const { headTags } = head.render();
   const isNoRoute = router.currentRoute.value.matched[0]?.name === "all";
   
   return {
     html,
+    headTags,
     state: pinia.state.value,
     notFound: ctx.notFound || isNoRoute,
   };
