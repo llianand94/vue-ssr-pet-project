@@ -3,6 +3,8 @@ import { renderToString } from "vue/server-renderer";
 import { createHead } from "@unhead/vue/server";
 import { createApp } from "./app";
 
+export { buildRobots, buildSitemap } from "./sitemap";
+
 export async function render(url: string) {
   // fresh app, router, pinia and head for every request
   const head = createHead();

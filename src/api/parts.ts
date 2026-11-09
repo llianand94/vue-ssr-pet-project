@@ -73,6 +73,11 @@ export const CATEGORIES: Category[] = [
   { slug: "suspension", name: "Suspension" },
 ];
 
+// for the sitemap; becomes an API call (or a paginated export) later
+export async function getAllPartSlugs(): Promise<string[]> {
+  return ALL_PARTS.map((p) => p.slug);
+}
+
 export async function getPart(slug: string): Promise<Part | null> {
   await new Promise((resolve) => setTimeout(resolve, 100)); // simulate network, TODO
   return ALL_PARTS.find((p) => p.slug === slug) ?? null;

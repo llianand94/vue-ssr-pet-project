@@ -11,6 +11,23 @@ const vite = await createViteServer({
 });
 app.use(vite.middlewares);
 
+// text files built from data, not static files; they go before the page renderer
+app.get("/sitemap.xml", async (_req, res) => {
+  try {
+    const { buildSitemap } = await vite.ssrLoadModule("/src/entry-server.ts");
+    res.type("application/xml").send(await buildSitemap());
+  } catch (e) {
+    vite.ssrFixStacktrace(e as Error);
+    console.error(e);
+    res.status(500).end("Could not build the sitemap");
+  }
+});
+
+app.get("/robots.txt", async (_req, res) => {
+  const { buildRobots } = await vite.ssrLoadModule("/src/entry-server.ts");
+  res.type("text/plain").send(buildRobots());
+});
+
 app.use("*all", async (req, res) => {
   try {
     const url = req.originalUrl;
