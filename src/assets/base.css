@@ -37,6 +37,15 @@
   --color-heading: var(--vt-c-text-light-1);
   --color-text: var(--vt-c-text-light-1);
 
+  --color-text-muted: var(--vt-c-text-light-2);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --radius: 10px;
+
   --section-gap: 160px;
 
   /* light theme only: do not follow the OS dark mode */

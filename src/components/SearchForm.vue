@@ -19,7 +19,7 @@ function submit() {
 </script>
 
 <template>
-  <form @submit.prevent="submit">
+  <form class="form-row" @submit.prevent="submit">
     <input v-model="text" type="search" placeholder="Part number or name" />
     <button type="submit">Search</button>
   </form>

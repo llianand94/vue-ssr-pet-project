@@ -24,3 +24,37 @@ a,
     background-color: hsla(160, 100%, 37%, 0.2);
   }
 }
+
+/* a row of controls: inputs grow, button keeps its size, wraps on phones */
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.form-row input,
+.form-row select {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--color-background);
+}
+
+.form-row button {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  color: #fff;
+  background: hsla(160, 100%, 30%, 1);
+  cursor: pointer;
+}
+
+.form-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

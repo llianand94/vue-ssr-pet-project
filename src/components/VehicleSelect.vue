@@ -42,7 +42,7 @@ const submit = () => {
 </script>
 
 <template>
-  <form @submit.prevent="submit">
+  <form class="form-row" @submit.prevent="submit">
     <select v-model="make" aria-label="Make">
       <option value="">Make</option>
       <option v-for="m in store.makes" :key="m.slug" :value="m.slug">{{ m.name }}</option>
