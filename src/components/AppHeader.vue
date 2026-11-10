@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import MyVehicle from '@/components/MyVehicle.vue'
+
 // shortcuts for manual testing; `import.meta.env.DEV` is false in a production
 const isDev = import.meta.env.DEV
 const DEV_LINKS = [
@@ -15,6 +17,7 @@ const DEV_LINKS = [
     </RouterLink>
 
     <nav class="main-nav" aria-label="Main">
+      <MyVehicle />
       <RouterLink to="/catalog">Catalog</RouterLink>
       <RouterLink to="/search">Search</RouterLink>
       <template v-if="isDev">
