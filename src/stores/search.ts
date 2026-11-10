@@ -8,13 +8,31 @@ export const useSearchStore = defineStore("searchStore", {
     ...createRequestState(),
     ...createListState(),
     q: "",
+    make: undefined as string | undefined,
+    model: undefined as string | undefined,
   }),
   actions: {
-    async fetchResults(q: string, page: number, limit: number) {
-      if (this.loaded && this.q === q && this.page === page && this.pageSize === limit)
+    async fetchResults(params: {
+      q: string;
+      make?: string;
+      model?: string;
+      page: number;
+      limit: number;
+    }) {
+      const { q, make, model, page, limit } = params;
+      if (
+        this.loaded &&
+        this.q === q &&
+        this.make === make &&
+        this.model === model &&
+        this.page === page &&
+        this.pageSize === limit
+      )
         return;
-      if (await loadList(this, () => searchParts({ q, page, limit }))) {
+      if (await loadList(this, () => searchParts({ q, vehicle: { make, model }, page, limit }))) {
         this.q = q;
+        this.make = make;
+        this.model = model;
       }
     },
   },

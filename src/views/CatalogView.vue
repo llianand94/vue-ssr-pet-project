@@ -2,17 +2,20 @@
 import { computed, onMounted, onServerPrefetch, useSSRContext, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead, useSeoMeta } from '@unhead/vue'
-import { listCanonical } from '@/config/site'
+import { absoluteUrl, listCanonical } from '@/config/site'
 import { CATEGORIES } from '@/api/parts'
 import PartsResults from '@/components/PartsResults.vue'
 import Breadcrumbs from '@/ui/Breadcrumbs.vue'
 import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs'
+import VehicleSelect from '@/components/VehicleSelect.vue'
 import { useListQuery } from '@/hooks/useListQuery'
+import { useVehicleQuery } from '@/hooks/useVehicleQuery'
 import { useCatalogStore } from '@/stores/catalog'
 
 const route = useRoute('catalog')
 const store = useCatalogStore()
 const { page, limit } = useListQuery()
+const { vehicle, extra } = useVehicleQuery()
 
 // must be taken synchronously in setup, see PartView
 const ssrContext = import.meta.env.SSR
@@ -58,11 +61,14 @@ useHead(() => ({
     : [
         {
           rel: 'canonical',
-          href: listCanonical(
-            category.value ? `/catalog/${category.value}` : '/catalog',
-            page.value,
-            limit.value,
-          ),
+          // a vehicle-filtered list is a view of the same category: canonical is the unfiltered one
+          href: vehicle.value
+            ? absoluteUrl(category.value ? `/catalog/${category.value}` : '/catalog')
+            : listCanonical(
+                category.value ? `/catalog/${category.value}` : '/catalog',
+                page.value,
+                limit.value,
+              ),
         },
       ],
 }))
@@ -70,7 +76,13 @@ useHead(() => ({
 function load() {
   // unknown category: nothing to fetch
   if (unknownCategory.value) return
-  return store.fetchParts({ category: category.value, page: page.value, limit: limit.value })
+  return store.fetchParts({
+    category: category.value,
+    make: vehicle.value?.make,
+    model: vehicle.value?.model,
+    page: page.value,
+    limit: limit.value,
+  })
 }
 
 onServerPrefetch(async () => {
@@ -80,7 +92,7 @@ onServerPrefetch(async () => {
 // browser: the store skips the request if the server already loaded it
 onMounted(load)
 // browser: category, page or page size changed through a RouterLink
-watch([category, page, limit], load)
+watch([category, vehicle, page, limit], load)
 </script>
 
 <template>
@@ -101,6 +113,11 @@ watch([category, page, limit], load)
       </RouterLink>
     </nav>
 
+    <div v-if="!unknownCategory" class="card">
+      <h2>Fits my car</h2>
+      <VehicleSelect filter />
+    </div>
+
     <p v-if="unknownCategory" class="status">There is no such category.</p>
     <PartsResults
       v-else
@@ -110,6 +127,8 @@ watch([category, page, limit], load)
       :page-size="store.pageSize"
       :loading="store.loading"
       :error="store.error"
+      :extra="extra"
+      :empty-text="vehicle ? 'No parts in this category for the chosen vehicle' : undefined"
     />
   </section>
 </template>

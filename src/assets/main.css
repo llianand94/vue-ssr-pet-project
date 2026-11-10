@@ -54,6 +54,12 @@ a,
   cursor: pointer;
 }
 
+.form-row button.secondary {
+  border: 1px solid var(--color-border-hover);
+  color: var(--color-text);
+  background: transparent;
+}
+
 .form-row button:disabled {
   opacity: 0.5;
   cursor: not-allowed;

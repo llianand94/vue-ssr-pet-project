@@ -69,10 +69,11 @@ const ALL_PARTS: Part[] = [...MOCK_PARTS, ...GENERATED];
 
 // fitment: which vehicles a part fits (the part <-> vehicle link table).
 // Deterministic on purpose: the same on the server and in the browser.
+// Every 6th part is universal, the others fit roughly a third of the vehicles.
 const FITMENT: Record<string, string[]> = Object.fromEntries(
   ALL_PARTS.map((p, pi) => [
     p.id,
-    VEHICLES.filter((_, vi) => pi < 2 || (pi + vi * 3) % 4 < 2).map((v) => v.id),
+    VEHICLES.filter((_, vi) => pi % 6 === 0 || (pi + vi) % 3 === 0).map((v) => v.id),
   ]),
 );
 

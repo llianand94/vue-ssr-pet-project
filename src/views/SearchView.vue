@@ -5,12 +5,15 @@ import { useHead, useSeoMeta } from '@unhead/vue'
 import { absoluteUrl, listCanonical } from '@/config/site'
 import PartsResults from '@/components/PartsResults.vue'
 import SearchForm from '@/components/SearchForm.vue'
+import VehicleSelect from '@/components/VehicleSelect.vue'
 import { useListQuery } from '@/hooks/useListQuery'
+import { useVehicleQuery } from '@/hooks/useVehicleQuery'
 import { useSearchStore } from '@/stores/search'
 
 const route = useRoute('search')
 const store = useSearchStore()
 const { page, limit } = useListQuery()
+const { vehicle, extra } = useVehicleQuery()
 
 const q = computed(() => String(route.query.q ?? '').trim())
 
@@ -25,9 +28,12 @@ useHead(() => ({
   link: [
     {
       rel: 'canonical',
-      href: q.value
-        ? listCanonical('/search', page.value, limit.value, { q: q.value })
-        : absoluteUrl('/search'),
+      // a vehicle-filtered list is a view of the same search: canonical is the unfiltered one
+      href: !q.value
+        ? absoluteUrl('/search')
+        : vehicle.value
+          ? absoluteUrl('/search', { q: q.value })
+          : listCanonical('/search', page.value, limit.value, { q: q.value }),
     },
   ],
 }))
@@ -35,21 +41,31 @@ useHead(() => ({
 function load() {
   // empty query: nothing to search, do not fetch
   if (!q.value) return
-  return store.fetchResults(q.value, page.value, limit.value)
+  return store.fetchResults({
+    q: q.value,
+    make: vehicle.value?.make,
+    model: vehicle.value?.model,
+    page: page.value,
+    limit: limit.value,
+  })
 }
 
 onServerPrefetch(load)
 // browser: the store skips the request if the server already loaded it
 onMounted(load)
-watch([q, page, limit], load)
+watch([q, vehicle, page, limit], load)
 </script>
 
 <template>
-  <section>
+  <section class="page">
     <h1>Search</h1>
     <SearchForm />
+    <div class="card">
+      <h2>Fits my car</h2>
+      <VehicleSelect filter />
+    </div>
 
-    <p v-if="!q">Type a part number or name</p>
+    <p v-if="!q" class="status">Type a part number or name</p>
     <PartsResults
       v-else
       :items="store.items"
@@ -58,8 +74,10 @@ watch([q, page, limit], load)
       :page-size="store.pageSize"
       :loading="store.loading"
       :error="store.error"
-      :extra="{ q }"
-      :empty-text="`Nothing found for “${q}”`"
+      :extra="{ q, ...extra }"
+      :empty-text="
+        vehicle ? `Nothing found for “${q}” that fits this vehicle` : `Nothing found for “${q}”`
+      "
     />
   </section>
 </template>

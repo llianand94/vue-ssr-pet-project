@@ -3,13 +3,22 @@ import { computed, onMounted, onServerPrefetch, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVehicleStore } from '@/stores/vehicles'
 
+// default: the selects open the vehicle page (/vehicle/:make/:model).
+// `filter`: they narrow the current list through ?make=&model= instead
+const props = defineProps<{ filter?: boolean }>()
+
 const route = useRoute()
 const router = useRouter()
 const store = useVehicleStore()
 
+const fromUrl = (): [string, string] =>
+  props.filter
+    ? [String(route.query.make ?? ''), String(route.query.model ?? '')]
+    : [String(route.params.make ?? ''), String(route.params.model ?? '')]
+
 // initial values come from the URL, so server HTML and client render match
-const make = ref(String(route.params.make ?? ''))
-const model = ref(String(route.params.model ?? ''))
+const make = ref(fromUrl()[0])
+const model = ref(fromUrl()[1])
 
 const models = computed(() => store.modelsByMake[make.value] ?? [])
 
@@ -22,22 +31,29 @@ onServerPrefetch(loadReference)
 onMounted(loadReference)
 
 // a new make invalidates the chosen model
+// (when the make comes from the URL, a model that belongs to it is kept)
 watch(make, async (m) => {
-  model.value = ''
   if (m) await store.fetchModels(m)
+  if (!models.value.some((x) => x.slug === model.value)) model.value = ''
 })
 // the URL changed (Back/Forward or a link): keep the selects in sync
-watch(
-  () => [route.params.make, route.params.model],
-  ([m, md]) => {
-    make.value = String(m ?? '')
-    model.value = String(md ?? '')
-  },
-)
+watch(fromUrl, ([m, md]) => {
+  make.value = m
+  model.value = md
+})
 
 const ready = computed(() => !!make.value && !!model.value)
+const active = computed(() => !!route.query.make || !!route.query.model)
 const submit = () => {
-  if (ready.value) router.push(`/vehicle/${make.value}/${model.value}`)
+  if (!ready.value) return
+  if (!props.filter) return void router.push(`/vehicle/${make.value}/${model.value}`)
+  // keep q / limit, go back to the first page
+  const { page, ...rest } = route.query
+  router.push({ path: route.path, query: { ...rest, make: make.value, model: model.value } })
+}
+const clear = () => {
+  const { page, make: m, model: md, ...rest } = route.query
+  router.push({ path: route.path, query: rest })
 }
 </script>
 
@@ -51,6 +67,7 @@ const submit = () => {
       <option value="">Model</option>
       <option v-for="m in models" :key="m.slug" :value="m.slug">{{ m.name }}</option>
     </select>
-    <button type="submit" :disabled="!ready">Show parts</button>
+    <button type="submit" :disabled="!ready">{{ filter ? 'Apply' : 'Show parts' }}</button>
+    <button v-if="filter && active" type="button" class="secondary" @click="clear">Clear</button>
   </form>
 </template>
