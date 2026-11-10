@@ -7,13 +7,13 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 </script>
 
 <template>
-  <div class="home">
+  <div class="page home">
     <section class="hero">
       <h1>Find the right part</h1>
       <p class="subtitle">Search by part number or name</p>
       <SearchForm class="hero-search" />
-      <p class="examples">
-        Try:
+      <p class="chips examples">
+        <span>Try:</span>
         <RouterLink
           v-for="e in EXAMPLES"
           :key="e"
@@ -44,8 +44,6 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 
 <style scoped>
 .home {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-xl);
 }
 
@@ -54,13 +52,14 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
   padding: var(--space-xl) 0 var(--space-lg);
 }
 
-.subtitle,
-.hint {
+.subtitle {
+  margin: var(--space-sm) 0 var(--space-lg);
   color: var(--color-text-muted);
 }
 
-.subtitle {
-  margin: var(--space-sm) 0 var(--space-lg);
+.hint {
+  margin: var(--space-xs) 0 var(--space-md);
+  color: var(--color-text-muted);
 }
 
 .hero-search {
@@ -69,29 +68,10 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 }
 
 .examples {
+  justify-content: center;
   margin-top: var(--space-md);
   color: var(--color-text-muted);
   font-size: 0.9rem;
-}
-
-.chip {
-  display: inline-block;
-  margin-left: var(--space-xs);
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: var(--color-text);
-}
-
-.card {
-  padding: var(--space-lg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-background-soft);
-}
-
-.hint {
-  margin: var(--space-xs) 0 var(--space-md);
 }
 
 .categories {
@@ -114,8 +94,7 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 }
 
 @media (hover: hover) {
-  .category:hover,
-  .chip:hover {
+  .category:hover {
     border-color: var(--color-border-hover);
   }
 }

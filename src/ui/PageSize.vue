@@ -11,8 +11,16 @@ const link = (size: number) => ({ query: listQuery(1, size, props.extra) })
 </script>
 
 <template>
-  <nav>
-    Per page:
-    <RouterLink v-for="size in PAGE_SIZES" :key="size" :to="link(size)">{{ size }}</RouterLink>
+  <nav class="chips" aria-label="Page size">
+    <span class="muted">Per page:</span>
+    <RouterLink
+      v-for="size in PAGE_SIZES"
+      :key="size"
+      :to="link(size)"
+      class="chip"
+      :class="{ active: size === pageSize }"
+    >
+      {{ size }}
+    </RouterLink>
   </nav>
 </template>

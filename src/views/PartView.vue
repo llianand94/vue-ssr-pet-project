@@ -2,6 +2,7 @@
 import { usePartStore } from '@/stores/parts';
 import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
+import { CATEGORIES } from '@/api/parts';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -14,6 +15,7 @@ const ssrContext = import.meta.env.SSR
 
 const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
+const category = computed(() => CATEGORIES.find((c) => c.slug === part.value?.categorySlug))
 
 useSeoMeta({
   title: () =>
@@ -66,19 +68,94 @@ watch(slug, (value) => store.fetchPart(value))
 </script>
 
 <template>
-  <section>
-    <p v-if="store.loading">Loading…</p>
-    <p v-else-if="store.error">Something went wrong</p>
+  <section class="page">
+    <p v-if="store.loading" class="status">Loading…</p>
+    <p v-else-if="store.error" class="status">Something went wrong</p>
     <template v-else-if="part">
-      <h1>{{ part.name }}</h1>
-      <p>{{ part.brand }} · {{ part.partNumber }}</p>
-      <p>{{ part.description }}</p>
-      <p>{{ part.price === null ? 'Price on request' : `${part.price} €` }}</p>
+      <RouterLink :to="category ? `/catalog/${category.slug}` : '/catalog'" class="back">
+        ← {{ category ? category.name : 'Catalog' }}
+      </RouterLink>
+
+      <article class="card product">
+        <div class="main">
+          <p class="muted brand">{{ part.brand }}</p>
+          <h1>{{ part.name }}</h1>
+          <p class="chips">
+            <span class="chip">Part no. {{ part.partNumber }}</span>
+          </p>
+          <p>{{ part.description }}</p>
+        </div>
+        <aside class="buy">
+          <p class="price" :class="{ muted: part.price === null }">
+            {{ part.price === null ? 'Price on request' : `${part.price} €` }}
+          </p>
+        </aside>
+      </article>
     </template>
-    <template v-else>
+    <div v-else class="status">
       <h1>404</h1>
       <p>Part not found.</p>
-      <p>Path: {{ route.path }}</p>
-    </template>
+      <p class="muted">Path: {{ route.path }}</p>
+      <p><RouterLink to="/catalog" class="chip">← Back to catalog</RouterLink></p>
+    </div>
   </section>
 </template>
+
+<style scoped>
+.back {
+  align-self: flex-start;
+  padding: 10px 20px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 8px;
+  color: var(--color-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  background: var(--color-background-soft);
+}
+
+@media (hover: hover) {
+  .back:hover {
+    border-color: hsla(160, 100%, 30%, 1);
+    background: hsla(160, 100%, 37%, 0.12);
+  }
+}
+
+.product {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.main {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.brand {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.8rem;
+}
+
+.buy {
+  align-self: flex-start;
+  min-width: 180px;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+}
+
+.price {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.price.muted {
+  font-size: 1.1rem;
+  font-weight: normal;
+}
+</style>

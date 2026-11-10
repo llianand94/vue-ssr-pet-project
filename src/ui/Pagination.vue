@@ -14,9 +14,9 @@ const link = (n: number) => ({ query: listQuery(n, props.pageSize, props.extra) 
 </script>
 
 <template>
-  <nav v-if="totalPages > 1">
-    <RouterLink v-if="page > 1" :to="link(page - 1)">Prev</RouterLink>
-    <span>Page {{ page }} of {{ totalPages }}</span>
-    <RouterLink v-if="page < totalPages" :to="link(page + 1)">Next</RouterLink>
+  <nav v-if="totalPages > 1" class="chips" aria-label="Pages">
+    <RouterLink v-if="page > 1" :to="link(page - 1)" class="chip">← Prev</RouterLink>
+    <span class="muted">Page {{ page }} of {{ totalPages }}</span>
+    <RouterLink v-if="page < totalPages" :to="link(page + 1)" class="chip">Next →</RouterLink>
   </nav>
 </template>

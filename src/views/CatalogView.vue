@@ -70,16 +70,17 @@ watch([category, page, limit], load)
 </script>
 
 <template>
-  <section>
-    <h1>Catalog</h1>
+  <section class="page">
+    <h1>{{ unknownCategory ? 'Category not found' : categoryName }}</h1>
 
-    <nav>
-      <RouterLink v-for="c in CATEGORIES" :key="c.slug" :to="`/catalog/${c.slug}`">
+    <nav class="chips" aria-label="Categories">
+      <RouterLink to="/catalog" class="chip">All</RouterLink>
+      <RouterLink v-for="c in CATEGORIES" :key="c.slug" :to="`/catalog/${c.slug}`" class="chip">
         {{ c.name }}
       </RouterLink>
     </nav>
 
-    <p v-if="unknownCategory">Category not found</p>
+    <p v-if="unknownCategory" class="status">There is no such category.</p>
     <PartsResults
       v-else
       :items="store.items"

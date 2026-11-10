@@ -63,15 +63,18 @@ watch([make, model, page, limit], load)
 </script>
 
 <template>
-  <section>
+  <section class="page">
     <h1>{{ unknown ? 'Vehicle not found' : `Parts for ${name}` }}</h1>
-    <VehicleSelect />
+    <div class="card">
+      <VehicleSelect />
+    </div>
 
-    <p v-if="unknown">There is no such vehicle in the catalog.</p>
+    <p v-if="unknown" class="status">There is no such vehicle in the catalog.</p>
     <template v-else>
-      <ul v-if="vehicles?.length">
-        <li v-for="v in vehicles" :key="v.id">
-          {{ v.generation }} · {{ years(v.yearFrom, v.yearTo) }} · {{ v.engine }}
+      <ul v-if="vehicles?.length" class="chips generations">
+        <li v-for="v in vehicles" :key="v.id" class="chip">
+          <strong>{{ v.generation }}</strong>
+          <span class="muted"> · {{ years(v.yearFrom, v.yearTo) }} · {{ v.engine }}</span>
         </li>
       </ul>
       <PartsResults
@@ -86,3 +89,11 @@ watch([make, model, page, limit], load)
     </template>
   </section>
 </template>
+
+<style scoped>
+.generations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+</style>
