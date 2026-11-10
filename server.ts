@@ -1,56 +1,93 @@
 import fs from "node:fs/promises";
-import express from "express";
-import { createServer as createViteServer } from "vite";
+import express, { type RequestHandler } from "express";
 
+const isProd = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT) || 5173;
-const app = express();
 
-const vite = await createViteServer({
-  server: { middlewareMode: true },
-  appType: "custom",
-});
-app.use(vite.middlewares);
+// Shape of src/entry-server.ts. Declared here, not imported: importing src/ would pull
+// the app into the Node tsconfig, which has no "@" alias.
+interface Entry {
+  render(url: string): Promise<{ html: string; headTags: string; state: unknown; notFound?: boolean }>;
+  buildSitemap(): Promise<string>;
+  buildRobots(): string;
+}
+
+// What differs between dev and prod; the routes below do not care which one they got.
+interface Runtime {
+  middleware: RequestHandler;
+  getTemplate(url: string): Promise<string>;
+  loadEntry(): Promise<Entry>;
+  onError(e: Error): void;
+}
+
+// dev: Vite transforms sources on the fly
+async function createDevRuntime(): Promise<Runtime> {
+  const { createServer } = await import("vite");
+  const vite = await createServer({ server: { middlewareMode: true }, appType: "custom" });
+  return {
+    middleware: vite.middlewares,
+    async getTemplate(url) {
+      const template = await fs.readFile("./index.html", "utf-8");
+      return vite.transformIndexHtml(url, template);
+    },
+    loadEntry: () => vite.ssrLoadModule("/src/entry-server.ts") as Promise<Entry>,
+    onError: (e) => vite.ssrFixStacktrace(e),
+  };
+}
+
+// prod: the built client and server bundles from dist/
+async function createProdRuntime(): Promise<Runtime> {
+  const template = await fs.readFile("./dist/client/index.html", "utf-8");
+  const entry = await import(new URL("./dist/server/entry-server.js", import.meta.url).href);
+  return {
+    middleware: express.static("./dist/client", { index: false }),
+    getTemplate: async () => template,
+    loadEntry: async () => entry,
+    onError: () => {},
+  };
+}
+
+// escape "<" so data containing "</script>" cannot break out of the tag
+function stateScript(state: unknown) {
+  return `<script>window.__PINIA__=${JSON.stringify(state).replace(/</g, "\\u003c")}</script>`;
+}
+
+const runtime = await (isProd ? createProdRuntime() : createDevRuntime());
+const app = express();
+app.use(runtime.middleware);
 
 // text files built from data, not static files; they go before the page renderer
 app.get("/sitemap.xml", async (_req, res) => {
   try {
-    const { buildSitemap } = await vite.ssrLoadModule("/src/entry-server.ts");
+    const { buildSitemap } = await runtime.loadEntry();
     res.type("application/xml").send(await buildSitemap());
   } catch (e) {
-    vite.ssrFixStacktrace(e as Error);
+    runtime.onError(e as Error);
     console.error(e);
     res.status(500).end("Could not build the sitemap");
   }
 });
 
 app.get("/robots.txt", async (_req, res) => {
-  const { buildRobots } = await vite.ssrLoadModule("/src/entry-server.ts");
+  const { buildRobots } = await runtime.loadEntry();
   res.type("text/plain").send(buildRobots());
 });
 
 app.use("*all", async (req, res) => {
   try {
     const url = req.originalUrl;
-
-    let template = await fs.readFile("./index.html", "utf-8");
-    template = await vite.transformIndexHtml(url, template);
-
-    const { render } = await vite.ssrLoadModule("/src/entry-server.ts");
+    const template = await runtime.getTemplate(url);
+    const { render } = await runtime.loadEntry();
     const { html, headTags, state, notFound } = await render(url);
-
-    // escape "<" so data containing "</script>" cannot break out of the tag
-    const stateScript = `<script>window.__PINIA__=${JSON.stringify(
-      state
-    ).replace(/</g, "\\u003c")}</script>`;
 
     const page = template
       .replace("<!--head-tags-->", headTags)
       .replace("<!--ssr-outlet-->", html)
-      .replace("</body>", `${stateScript}</body>`);
+      .replace("</body>", `${stateScript(state)}</body>`);
 
     res.status(notFound ? 404 : 200).set({ "Content-Type": "text/html" }).send(page);
   } catch (e) {
-    vite.ssrFixStacktrace(e as Error);
+    runtime.onError(e as Error);
     console.error(e);
     res.status(500).end((e as Error).message);
   }
