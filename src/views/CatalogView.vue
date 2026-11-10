@@ -89,8 +89,14 @@ watch([category, page, limit], load)
     <h1>{{ unknownCategory ? 'Category not found' : categoryName }}</h1>
 
     <nav class="chips" aria-label="Categories">
-      <RouterLink to="/catalog" class="chip">All</RouterLink>
-      <RouterLink v-for="c in CATEGORIES" :key="c.slug" :to="`/catalog/${c.slug}`" class="chip">
+      <RouterLink to="/catalog" class="chip" :class="{ active: !category }">All</RouterLink>
+      <RouterLink
+        v-for="c in CATEGORIES"
+        :key="c.slug"
+        :to="`/catalog/${c.slug}`"
+        class="chip"
+        :class="{ active: c.slug === category }"
+      >
         {{ c.name }}
       </RouterLink>
     </nav>
