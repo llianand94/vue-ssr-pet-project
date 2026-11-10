@@ -76,8 +76,8 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 
 .categories {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-md);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-sm);
   margin-top: var(--space-md);
   padding: 0;
   list-style: none;
@@ -85,11 +85,11 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 
 .category {
   display: block;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   color: var(--color-heading);
-  font-size: 1.1rem;
+  font-size: 1rem;
   text-align: center;
 }
 
