@@ -7,7 +7,7 @@ const port = Number(process.env.PORT) || 5173;
 // Shape of src/entry-server.ts. Declared here, not imported: importing src/ would pull
 // the app into the Node tsconfig, which has no "@" alias.
 interface Entry {
-  render(url: string): Promise<{ html: string; headTags: string; state: unknown; notFound?: boolean }>;
+  render(url: string, cookie?: string): Promise<{ html: string; headTags: string; state: unknown; notFound?: boolean }>;
   buildSitemap(): Promise<string>;
   buildRobots(): string;
 }
@@ -78,7 +78,7 @@ app.use("*all", async (req, res) => {
     const url = req.originalUrl;
     const template = await runtime.getTemplate(url);
     const { render } = await runtime.loadEntry();
-    const { html, headTags, state, notFound } = await render(url);
+    const { html, headTags, state, notFound } = await render(url, req.headers.cookie);
 
     const page = template
       .replace("<!--head-tags-->", headTags)

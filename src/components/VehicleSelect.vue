@@ -2,6 +2,7 @@
 import { computed, onMounted, onServerPrefetch, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVehicleStore } from '@/stores/vehicles'
+import { useMyVehicleStore } from '@/stores/myVehicle'
 
 // default: the selects open the vehicle page (/vehicle/:make/:model).
 // `filter`: they narrow the current list through ?make=&model= instead
@@ -10,11 +11,12 @@ const props = defineProps<{ filter?: boolean }>()
 const route = useRoute()
 const router = useRouter()
 const store = useVehicleStore()
+const mine = useMyVehicleStore()
 
-const fromUrl = (): [string, string] =>
-  props.filter
-    ? [String(route.query.make ?? ''), String(route.query.model ?? '')]
-    : [String(route.params.make ?? ''), String(route.params.model ?? '')]
+const fromUrl = (): [string, string] => {
+  const q = props.filter ? route.query : route.params
+  return [String(q.make ?? '') || (mine.make ?? ''), String(q.model ?? '') || (mine.model ?? '')]
+}
 
 // initial values come from the URL, so server HTML and client render match
 const make = ref(fromUrl()[0])
@@ -43,9 +45,15 @@ watch(fromUrl, ([m, md]) => {
 })
 
 const ready = computed(() => !!make.value && !!model.value)
-const active = computed(() => !!route.query.make || !!route.query.model)
+const active = computed(
+  () => !!route.query.make || !!route.query.model || (!!mine.make && !!mine.model),
+)
 const submit = () => {
   if (!ready.value) return
+  // display name for the "Your car" hint; slugs are the fallback
+  const makeName = store.makes.find((x) => x.slug === make.value)?.name ?? make.value
+  const modelName = models.value.find((x) => x.slug === model.value)?.name ?? model.value
+  mine.set(make.value, model.value, `${makeName} ${modelName}`)
   if (!props.filter) return void router.push(`/vehicle/${make.value}/${model.value}`)
   // keep q / limit, go back to the first page
   const { page, ...rest } = route.query
@@ -53,6 +61,7 @@ const submit = () => {
 }
 const clear = () => {
   const { page, make: m, model: md, ...rest } = route.query
+  mine.clear()
   router.push({ path: route.path, query: rest })
 }
 </script>
