@@ -3,6 +3,8 @@ import { usePartStore } from '@/stores/parts';
 import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
 import { CATEGORIES } from '@/api/parts';
+import Breadcrumbs from '@/ui/Breadcrumbs.vue';
+import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -26,6 +28,14 @@ useSeoMeta({
   robots: () => (part.value ? undefined : 'noindex'),
 })
 const canonical = computed(() => (part.value ? absoluteUrl(`/part/${part.value.slug}`) : undefined))
+
+const crumbs = computed<Crumb[]>(() => {
+  const list: Crumb[] = [{ name: 'Catalog', to: '/catalog' }]
+  if (!part.value) return list
+  if (category.value) list.push({ name: category.value.name, to: `/catalog/${category.value.slug}` })
+  list.push({ name: part.value.name, to: `/part/${part.value.slug}` })
+  return list
+})
 
 // structured data for search engines; "<" is escaped so the JSON cannot close the tag
 const jsonLd = computed(() => {
@@ -53,7 +63,12 @@ const jsonLd = computed(() => {
 
 useHead(() => ({
   link: canonical.value ? [{ rel: 'canonical', href: canonical.value }] : [],
-  script: jsonLd.value ? [{ type: 'application/ld+json', innerHTML: jsonLd.value }] : [],
+  script: [
+    ...(jsonLd.value ? [{ type: 'application/ld+json' as const, innerHTML: jsonLd.value }] : []),
+    ...(part.value
+      ? [{ type: 'application/ld+json' as const, innerHTML: breadcrumbJsonLd(crumbs.value) }]
+      : []),
+  ],
 }))
 
 // server: data is loaded before rendering and goes into window.__PINIA__
@@ -69,13 +84,18 @@ watch(slug, (value) => store.fetchPart(value))
 
 <template>
   <section class="page">
+    <Breadcrumbs :items="crumbs">
+      <RouterLink
+        v-if="part && !store.loading && !store.error"
+        :to="category ? `/catalog/${category.slug}` : '/catalog'"
+        class="back"
+      >
+        ← {{ category ? category.name : 'Catalog' }}
+      </RouterLink>
+    </Breadcrumbs>
     <p v-if="store.loading" class="status">Loading…</p>
     <p v-else-if="store.error" class="status">Something went wrong</p>
     <template v-else-if="part">
-      <RouterLink :to="category ? `/catalog/${category.slug}` : '/catalog'" class="back">
-        ← {{ category ? category.name : 'Catalog' }}
-      </RouterLink>
-
       <article class="card product">
         <div class="main">
           <p class="muted brand">{{ part.brand }}</p>
@@ -103,8 +123,7 @@ watch(slug, (value) => store.fetchPart(value))
 
 <style scoped>
 .back {
-  align-self: flex-start;
-  padding: 10px 20px;
+  padding: 8px 18px;
   border: 1px solid var(--color-border-hover);
   border-radius: 8px;
   color: var(--color-heading);

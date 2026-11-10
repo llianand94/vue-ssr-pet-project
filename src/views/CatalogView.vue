@@ -5,6 +5,8 @@ import { useHead, useSeoMeta } from '@unhead/vue'
 import { listCanonical } from '@/config/site'
 import { CATEGORIES } from '@/api/parts'
 import PartsResults from '@/components/PartsResults.vue'
+import Breadcrumbs from '@/ui/Breadcrumbs.vue'
+import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useCatalogStore } from '@/stores/catalog'
 
@@ -28,6 +30,14 @@ const categoryName = computed(
   () => CATEGORIES.find((c) => c.slug === category.value)?.name ?? 'Catalog',
 )
 
+const crumbs = computed<Crumb[]>(() => {
+  const list: Crumb[] = [{ name: 'Catalog', to: '/catalog' }]
+  if (category.value && !unknownCategory.value) {
+    list.push({ name: categoryName.value, to: `/catalog/${category.value}` })
+  }
+  return list
+})
+
 useSeoMeta({
   title: () =>
     unknownCategory.value
@@ -39,6 +49,10 @@ useSeoMeta({
 })
 
 useHead(() => ({
+  script:
+    unknownCategory.value || crumbs.value.length < 2
+      ? []
+      : [{ type: 'application/ld+json' as const, innerHTML: breadcrumbJsonLd(crumbs.value) }],
   link: unknownCategory.value
     ? []
     : [
@@ -71,6 +85,7 @@ watch([category, page, limit], load)
 
 <template>
   <section class="page">
+    <Breadcrumbs :items="crumbs" />
     <h1>{{ unknownCategory ? 'Category not found' : categoryName }}</h1>
 
     <nav class="chips" aria-label="Categories">
