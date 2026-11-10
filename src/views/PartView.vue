@@ -4,6 +4,7 @@ import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
 import { CATEGORIES } from '@/api/parts';
 import Breadcrumbs from '@/ui/Breadcrumbs.vue';
+import NotFound from '@/components/NotFound.vue';
 import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
@@ -112,12 +113,12 @@ watch(slug, (value) => store.fetchPart(value))
         </aside>
       </article>
     </template>
-    <div v-else class="status">
-      <h1>404</h1>
-      <p>Part not found.</p>
-      <p class="muted">Path: {{ route.path }}</p>
-      <p><RouterLink to="/catalog" class="chip">← Back to catalog</RouterLink></p>
-    </div>
+    <NotFound
+      v-else
+      title="Part not found"
+      text="This part does not exist or is no longer in the catalog."
+      :path="route.path"
+    />
   </section>
 </template>
 
