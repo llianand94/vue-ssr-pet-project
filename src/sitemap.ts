@@ -1,4 +1,5 @@
 import { CATEGORIES, getAllPartSlugs } from "@/api/parts";
+import { getAllModels } from "@/api/vehicles";
 import { SITE_URL, absoluteUrl } from "@/config/site";
 
 // a URL may contain & or other characters that are not valid raw in XML
@@ -13,10 +14,12 @@ const escapeXml = (s: string) =>
 // Only pages worth indexing: not search (noindex), not pagination, not 404s.
 export async function buildSitemap(): Promise<string> {
   const slugs = await getAllPartSlugs();
+  const models = await getAllModels();
   const paths = [
     "/",
     "/catalog",
     ...CATEGORIES.map((c) => `/catalog/${c.slug}`),
+    ...models.map((m) => `/vehicle/${m.make}/${m.model}`),
     ...slugs.map((slug) => `/part/${slug}`),
   ];
   const urls = paths

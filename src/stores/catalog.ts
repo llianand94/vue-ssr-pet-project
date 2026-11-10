@@ -3,24 +3,46 @@ import { defineStore } from "pinia";
 import { createRequestState } from "./request";
 import { createListState, loadList } from "./partsList";
 
-// the catalog listing (by category); search has its own store
+// A listing of parts, optionally limited to a category and/or a vehicle model.
+// Search has its own store.
 export const useCatalogStore = defineStore("catalogStore", {
   state: () => ({
     ...createRequestState(),
     ...createListState(),
-    category: undefined as string | undefined,
+    // null, not undefined: JSON.stringify drops undefined keys, and Pinia
+    // only makes state refs for keys present after hydration
+    category: null as string | null,
+    make: null as string | null,
+    model: null as string | null,
   }),
   actions: {
-    async fetchParts(category: string | undefined, page: number, limit: number) {
+    async fetchParts(params: {
+      category?: string;
+      make?: string;
+      model?: string;
+      page: number;
+      limit: number;
+    }) {
+      const { category, make, model, page, limit } = params;
+      const c = category ?? null;
+      const mk = make ?? null;
+      const md = model ?? null;
       if (
         this.loaded &&
-        this.category === category &&
+        this.category === c &&
+        this.make === mk &&
+        this.model === md &&
         this.page === page &&
         this.pageSize === limit
       )
         return;
-      if (await loadList(this, () => getParts({ category, page, limit }))) {
-        this.category = category;
+      const ok = await loadList(this, () =>
+        getParts({ category, vehicle: { make, model }, page, limit }),
+      );
+      if (ok) {
+        this.category = c;
+        this.make = mk;
+        this.model = md;
       }
     },
   },

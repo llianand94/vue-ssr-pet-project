@@ -26,6 +26,20 @@ export async function getModels(makeSlug: string): Promise<Option[]> {
   )
 }
 
+// every make/model pair, for the sitemap
+export async function getAllModels(): Promise<{ make: string; model: string }[]> {
+  const seen = new Set<string>()
+  const result: { make: string; model: string }[] = []
+  for (const v of VEHICLES) {
+    const key = `${v.makeSlug}/${v.modelSlug}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      result.push({ make: v.makeSlug, model: v.modelSlug })
+    }
+  }
+  return result
+}
+
 // every generation and engine of one model
 export async function getVehicles(makeSlug: string, modelSlug: string): Promise<Vehicle[]> {
   return VEHICLES.filter((v) => v.makeSlug === makeSlug && v.modelSlug === modelSlug)

@@ -56,7 +56,7 @@ useHead(() => ({
 function load() {
   // unknown category: nothing to fetch
   if (unknownCategory.value) return
-  return store.fetchParts(category.value, page.value, limit.value)
+  return store.fetchParts({ category: category.value, page: page.value, limit: limit.value })
 }
 
 onServerPrefetch(async () => {
