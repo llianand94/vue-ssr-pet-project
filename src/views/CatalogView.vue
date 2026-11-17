@@ -3,7 +3,6 @@ import { computed, onMounted, onServerPrefetch, useSSRContext, watch } from 'vue
 import { useRoute } from 'vue-router'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { absoluteUrl, listCanonical } from '@/config/site'
-import { CATEGORIES } from '@/api/parts'
 import PartsResults from '@/components/PartsResults.vue'
 import Breadcrumbs from '@/ui/Breadcrumbs.vue'
 import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs'
@@ -11,6 +10,8 @@ import VehicleSelect from '@/components/VehicleSelect.vue'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useVehicleQuery } from '@/hooks/useVehicleQuery'
 import { useCatalogStore } from '@/stores/catalog'
+import { useCategoriesStore } from '@/stores/categories'
+import { storeToRefs } from 'pinia'
 
 const route = useRoute('catalog')
 const store = useCatalogStore()
@@ -25,12 +26,13 @@ const ssrContext = import.meta.env.SSR
 const category = computed(() =>
   route.params.category ? String(route.params.category) : undefined,
 )
+const { items: categories } = storeToRefs(useCategoriesStore())
 const unknownCategory = computed(
-  () => !!category.value && !CATEGORIES.some((c) => c.slug === category.value),
+  () => !!category.value && !categories.value.some((c) => c.slug === category.value),
 )
 
 const categoryName = computed(
-  () => CATEGORIES.find((c) => c.slug === category.value)?.name ?? 'Catalog',
+  () => categories.value.find((c) => c.slug === category.value)?.name ?? 'Catalog',
 )
 
 const crumbs = computed<Crumb[]>(() => {
@@ -59,18 +61,18 @@ useHead(() => ({
   link: unknownCategory.value
     ? []
     : [
-        {
-          rel: 'canonical',
-          // a vehicle-filtered list is a view of the same category: canonical is the unfiltered one
-          href: vehicle.value
-            ? absoluteUrl(category.value ? `/catalog/${category.value}` : '/catalog')
-            : listCanonical(
-                category.value ? `/catalog/${category.value}` : '/catalog',
-                page.value,
-                limit.value,
-              ),
-        },
-      ],
+      {
+        rel: 'canonical',
+        // a vehicle-filtered list is a view of the same category: canonical is the unfiltered one
+        href: vehicle.value
+          ? absoluteUrl(category.value ? `/catalog/${category.value}` : '/catalog')
+          : listCanonical(
+            category.value ? `/catalog/${category.value}` : '/catalog',
+            page.value,
+            limit.value,
+          ),
+      },
+    ],
 }))
 
 function load() {
@@ -102,13 +104,8 @@ watch([category, vehicle, page, limit], load)
 
     <nav class="chips" aria-label="Categories">
       <RouterLink to="/catalog" class="chip" :class="{ active: !category }">All</RouterLink>
-      <RouterLink
-        v-for="c in CATEGORIES"
-        :key="c.slug"
-        :to="`/catalog/${c.slug}`"
-        class="chip"
-        :class="{ active: c.slug === category }"
-      >
+      <RouterLink v-for="c in categories" :key="c.slug" :to="`/catalog/${c.slug}`" class="chip"
+        :class="{ active: c.slug === category }">
         {{ c.name }}
       </RouterLink>
     </nav>
@@ -119,16 +116,8 @@ watch([category, vehicle, page, limit], load)
     </div>
 
     <p v-if="unknownCategory" class="status">There is no such category.</p>
-    <PartsResults
-      v-else
-      :items="store.items"
-      :total="store.total"
-      :page="store.page"
-      :page-size="store.pageSize"
-      :loading="store.loading"
-      :error="store.error"
-      :extra="extra"
-      :empty-text="vehicle ? 'No parts in this category for the chosen vehicle' : undefined"
-    />
+    <PartsResults v-else :items="store.items" :total="store.total" :page="store.page" :page-size="store.pageSize"
+      :loading="store.loading" :error="store.error" :extra="extra"
+      :empty-text="vehicle ? 'No parts in this category for the chosen vehicle' : undefined" />
   </section>
 </template>

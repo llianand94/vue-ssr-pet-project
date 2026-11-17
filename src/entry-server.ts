@@ -5,6 +5,7 @@ import { createApp } from "./app";
 import { parseVehicleCookie } from "./config/vehicleCookie";
 import { getVehicles } from "./api/vehicles";
 import { useMyVehicleStore } from "./stores/myVehicle";
+import { useCategoriesStore } from "./stores/categories";
 
 export { buildRobots, buildSitemap } from "./sitemap";
 
@@ -22,6 +23,7 @@ export async function render(url: string, cookie?: string) {
         label: `${veh.make} ${veh.model}`,
       });
   }
+  await useCategoriesStore(pinia).load();
   await router.push(url);
 
   await router.isReady();

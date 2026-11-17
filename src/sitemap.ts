@@ -1,6 +1,7 @@
-import { CATEGORIES, getAllPartSlugs } from "@/api/parts";
+import { getAllPartSlugs, getCategories } from "@/api/parts";
 import { getAllModels } from "@/api/vehicles";
 import { SITE_URL, absoluteUrl } from "@/config/site";
+import { useCategoriesStore } from "./stores/categories";
 
 // a URL may contain & or other characters that are not valid raw in XML
 const escapeXml = (s: string) =>
@@ -15,10 +16,11 @@ const escapeXml = (s: string) =>
 export async function buildSitemap(): Promise<string> {
   const slugs = await getAllPartSlugs();
   const models = await getAllModels();
+  const categories = await getCategories();
   const paths = [
     "/",
     "/catalog",
-    ...CATEGORIES.map((c) => `/catalog/${c.slug}`),
+    ...categories.map((c) => `/catalog/${c.slug}`),
     ...models.map((m) => `/vehicle/${m.make}/${m.model}`),
     ...slugs.map((slug) => `/part/${slug}`),
   ];

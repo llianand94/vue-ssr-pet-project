@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { CATEGORIES } from '@/api/parts'
 import SearchForm from '@/components/SearchForm.vue'
+import { useCategoriesStore } from '@/stores/categories';
+import { storeToRefs } from 'pinia';
 
+const { items: categories } = storeToRefs(useCategoriesStore())
 // shared "not found" block: a wrong address, a part that does not exist
 withDefaults(
   defineProps<{
@@ -26,7 +28,7 @@ withDefaults(
     <div class="chips links">
       <RouterLink to="/" class="chip">Home</RouterLink>
       <RouterLink to="/catalog" class="chip">Catalog</RouterLink>
-      <RouterLink v-for="c in CATEGORIES" :key="c.slug" :to="`/catalog/${c.slug}`" class="chip">
+      <RouterLink v-for="c in categories" :key="c.slug" :to="`/catalog/${c.slug}`" class="chip">
         {{ c.name }}
       </RouterLink>
     </div>

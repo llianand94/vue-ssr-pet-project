@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { CATEGORIES } from '@/api/parts'
 import SearchForm from '@/components/SearchForm.vue'
 import VehicleSelect from '@/components/VehicleSelect.vue'
+import { useCategoriesStore } from '@/stores/categories'
+import { storeToRefs } from 'pinia'
 
 const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
+const { items: categories } = storeToRefs(useCategoriesStore())
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
     <section>
       <h2>Browse by category</h2>
       <ul class="categories">
-        <li v-for="c in CATEGORIES" :key="c.slug">
+        <li v-for="c in categories" :key="c.slug">
           <RouterLink :to="`/catalog/${c.slug}`" class="category">{{ c.name }}</RouterLink>
         </li>
       </ul>

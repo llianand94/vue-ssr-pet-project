@@ -2,12 +2,13 @@
 import { usePartStore } from '@/stores/parts';
 import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
-import { CATEGORIES } from '@/api/parts';
 import Breadcrumbs from '@/ui/Breadcrumbs.vue';
 import NotFound from '@/components/NotFound.vue';
 import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
+import { storeToRefs } from 'pinia';
+import { useCategoriesStore } from '@/stores/categories';
 
 const route = useRoute('part')
 const store = usePartStore()
@@ -18,7 +19,8 @@ const ssrContext = import.meta.env.SSR
 
 const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
-const category = computed(() => CATEGORIES.find((c) => c.slug === part.value?.categorySlug))
+const { items: categories } = storeToRefs(useCategoriesStore())
+const category = computed(() => categories.value.find((c) => c.slug === part.value?.categorySlug))
 
 useSeoMeta({
   title: () =>

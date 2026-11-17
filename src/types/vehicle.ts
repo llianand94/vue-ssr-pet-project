@@ -1,5 +1,5 @@
 export interface Vehicle {
-  id: string
+  id: number
   make: string
   makeSlug: string
   model: string
@@ -21,5 +21,5 @@ export interface Option {
 export interface VehicleFilter {
   make?: string
   model?: string
-  vehicleId?: string
+  vehicleId?: number
 }

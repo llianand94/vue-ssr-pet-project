@@ -1,5 +1,5 @@
 export interface Part {
-  id: string
+  id: number
   slug: string
   name: string
   brand: string
