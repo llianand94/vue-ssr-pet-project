@@ -11,8 +11,7 @@ export async function getCategories(): Promise<Category[]>{
 
 // for the sitemap; becomes an API call (or a paginated export) later
 export async function getAllPartSlugs(): Promise<string[]> {
-  // temporary hard limit setup. TODO create separated endpoint like /parts/slugs
-  return (await apiCall<PartsPage>('/parts', { limit: 24})).items.map(p => p.slug); 
+  return apiCall<string[]>('/parts/slugs');
 }
 
 export async function getPart(slug: string): Promise<Part | null> {
