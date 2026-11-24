@@ -72,7 +72,7 @@ watch([q, vehicle, page, limit], load)
     <SearchForm />
     <div class="card">
       <h2>Fits my car</h2>
-      <VehicleSelect filter />
+      <VehicleSelect filter quiet />
     </div>
 
     <p v-if="!q" class="status">Type a part number or name</p>

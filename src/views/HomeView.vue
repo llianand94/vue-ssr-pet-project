@@ -3,9 +3,10 @@ import SearchForm from '@/components/SearchForm.vue'
 import VehicleSelect from '@/components/VehicleSelect.vue'
 import { useCategoriesStore } from '@/stores/categories'
 import { storeToRefs } from 'pinia'
+import { UNAVAILABLE_TEXT } from '@/config/messages'
 
 const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
-const { items: categories } = storeToRefs(useCategoriesStore())
+const { items: categories, error } = storeToRefs(useCategoriesStore())
 </script>
 
 <template>
@@ -35,7 +36,8 @@ const { items: categories } = storeToRefs(useCategoriesStore())
 
     <section>
       <h2>Browse by category</h2>
-      <ul class="categories">
+      <p v-if="error" class="hint">{{ UNAVAILABLE_TEXT }}</p>
+      <ul v-else class="categories">
         <li v-for="c in categories" :key="c.slug">
           <RouterLink :to="`/catalog/${c.slug}`" class="category">{{ c.name }}</RouterLink>
         </li>

@@ -9,6 +9,7 @@ import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useCategoriesStore } from '@/stores/categories';
+import { UNAVAILABLE_TEXT } from '@/config/messages';
 import type { SsrContext } from '@/types/ssr';
 
 const route = useRoute('part')
@@ -27,7 +28,9 @@ useSeoMeta({
   title: () =>
     part.value
       ? `${part.value.name}, ${part.value.brand} (${part.value.partNumber})`
-      : 'Part not found',
+      : store.error
+        ? 'Temporarily unavailable'
+        : 'Part not found',
   description: () => part.value?.description,
   robots: () => (part.value ? undefined : 'noindex'),
 })
@@ -101,7 +104,7 @@ watch(slug, (value) => store.fetchPart(value))
       </RouterLink>
     </Breadcrumbs>
     <p v-if="store.loading" class="status">Loading…</p>
-    <p v-else-if="store.error" class="status">Something went wrong</p>
+    <p v-else-if="store.error" class="status">{{ UNAVAILABLE_TEXT }}</p>
     <template v-else-if="part">
       <article class="card product">
         <div class="main">

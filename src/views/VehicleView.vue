@@ -26,14 +26,15 @@ const vehicles = computed(() => vehicleStore.vehiclesByModel[`${make.value}/${mo
 const unknown = computed(() => !vehicleStore.error && vehicles.value !== undefined && vehicles.value.length === 0)
 const name = computed(() => {
   const v = vehicles.value?.[0]
-  return v ? `${v.make} ${v.model}` : ''
+  // the API may be down: fall back to the slugs from the URL, never an empty title
+  return v ? `${v.make} ${v.model}` : `${make.value} ${model.value}`
 })
 
 const years = (from: number, to: number | null) => `${from}–${to ?? 'now'}`
 
 useSeoMeta({
   title: () => (unknown.value ? 'Vehicle not found' : `Parts for ${name.value}`),
-  description: () => (name.value ? `Spare parts that fit ${name.value}.` : undefined),
+  description: () => (vehicles.value?.length ? `Spare parts that fit ${name.value}.` : undefined),
   robots: () => (unknown.value ? 'noindex' : undefined),
 })
 useHead(() => ({
@@ -70,7 +71,7 @@ watch([make, model, page, limit], load)
   <section class="page">
     <h1>{{ unknown ? 'Vehicle not found' : `Parts for ${name}` }}</h1>
     <div class="card">
-      <VehicleSelect />
+      <VehicleSelect quiet />
     </div>
 
     <p v-if="unknown" class="status">There is no such vehicle in the catalog.</p>

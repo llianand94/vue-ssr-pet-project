@@ -3,10 +3,12 @@ import { computed, onMounted, onServerPrefetch, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVehicleStore } from '@/stores/vehicles'
 import { useMyVehicleStore } from '@/stores/myVehicle'
+import { UNAVAILABLE_TEXT } from '@/config/messages'
 
 // default: the selects open the vehicle page (/vehicle/:make/:model).
+// `quiet`: no error text here, the page shows its own (e.g. the results block)
 // `filter`: they narrow the current list through ?make=&model= instead
-const props = defineProps<{ filter?: boolean }>()
+const props = defineProps<{ filter?: boolean; quiet?: boolean }>()
 
 const route = useRoute()
 const router = useRouter()
@@ -68,7 +70,7 @@ const clear = () => {
 </script>
 
 <template>
-  <p v-if="error">Error fetching vehicle info</p>
+  <p v-if="error && !quiet">{{ UNAVAILABLE_TEXT }}</p>
   <form v-if="!error" class="form-row" @submit.prevent="submit">
     <select v-model="make" aria-label="Make">
       <option value="">Make</option>

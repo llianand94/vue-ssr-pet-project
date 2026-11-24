@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Part } from '@/types/part'
+import { UNAVAILABLE_TEXT } from '@/config/messages'
 import PageSize from '@/ui/PageSize.vue'
 import Pagination from '@/ui/Pagination.vue'
 
@@ -19,7 +20,7 @@ withDefaults(
 </script>
 
 <template>
-  <p v-if="error" class="status">Something went wrong</p>
+  <p v-if="error" class="status">{{ UNAVAILABLE_TEXT }}</p>
   <p v-else-if="loading" class="status">Loading…</p>
   <p v-else-if="!items.length" class="status">{{ emptyText }}</p>
   <div v-else class="results">

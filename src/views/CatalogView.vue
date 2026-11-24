@@ -116,7 +116,7 @@ watch([category, vehicle, page, limit], load)
 
     <div v-if="!unknownCategory" class="card">
       <h2>Fits my car</h2>
-      <VehicleSelect filter />
+      <VehicleSelect filter quiet />
     </div>
 
     <p v-if="unknownCategory" class="status">There is no such category.</p>
