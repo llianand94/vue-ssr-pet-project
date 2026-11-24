@@ -1,19 +1,25 @@
 <script setup lang="ts">
 import { useMyVehicleStore } from '@/stores/myVehicle'
 import { useVehicleStore } from '@/stores/vehicles';
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 
 // the car remembered in the cookie; it is in the store already on the server
 const mine = useMyVehicleStore()
-const store = useVehicleStore()
-const error = computed(() => store.error)
+const vehicleStore = useVehicleStore()
+const displayName = computed(() => mine.label || `${mine.make} ${mine.model}`)
 
+onMounted(async () => {
+  if (mine.label || !mine.make || !mine.model) return
+  await vehicleStore.fetchVehicles(mine.make, mine.model)
+  const v = vehicleStore.vehiclesByModel[`${mine.make}/${mine.model}`]?.[0]
+  if (v) mine.$patch({ label: `${v.make} ${v.model}` })
+})
 </script>
 
 <template>
-  <span v-if="!error && mine.make && mine.model" class="my-vehicle">
-    <RouterLink :to="`/vehicle/${mine.make}/${mine.model}`" :title="`Parts for ${mine.label}`">
-      Your car: <strong> {{ mine.label }}</strong>
+  <span v-if="mine.make && mine.model" class="my-vehicle">
+    <RouterLink :to="`/vehicle/${mine.make}/${mine.model}`" :title="`Parts for ${displayName}`">
+      Your car: <strong> {{ displayName }}</strong>
     </RouterLink>
     <button type="button" aria-label="Forget my car" title="Forget my car" @click="mine.clear()">
       ×
@@ -36,7 +42,8 @@ const error = computed(() => store.error)
 a {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em; /* flex items drop the plain space between "Your car:" and the label */
+  gap: 0.35em;
+  /* flex items drop the plain space between "Your car:" and the label */
   padding: 4px 6px 4px 14px;
   color: var(--color-text);
 }
@@ -55,6 +62,7 @@ button {
 
 /* the global `a:hover` paints a square background: replace it inside the pill */
 @media (hover: hover) {
+
   a:hover,
   button:hover {
     color: var(--color-text);
