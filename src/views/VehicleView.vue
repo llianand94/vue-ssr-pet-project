@@ -101,4 +101,13 @@ watch([make, model, page, limit], load)
   padding: 0;
   list-style: none;
 }
+
+/* these chips only show information: no hover highlight, no pointer, no text selection */
+.generations .chip {
+  cursor: default;
+  user-select: none;
+}
+.generations .chip:hover {
+  border-color: var(--color-border);
+}
 </style>
