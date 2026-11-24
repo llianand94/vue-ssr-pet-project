@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import express, { type RequestHandler } from "express";
 import type { RenderResult } from './src/types/ssr'
+import { renderErrorPage } from './src/config/errorPage'
 
 const isProd = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT) || 5173;
@@ -86,11 +87,18 @@ app.use("*all", async (req, res) => {
       .replace("<!--ssr-outlet-->", html)
       .replace("</body>", `${stateScript(state)}</body>`);
 
-    res.status(unavailable ? 503 : notFound ? 404 : 200).set({ "Content-Type": "text/html" }).send(page);
+    res
+      .status(unavailable ? 503 : notFound ? 404 : 200)
+      .set({ "Content-Type": "text/html" })
+      .send(page);
   } catch (e) {
     runtime.onError(e as Error);
     console.error(e);
-    res.status(500).end((e as Error).message);
+    const template = await runtime.getTemplate(req.originalUrl).catch(() => undefined);
+    res
+      .status(500)
+      .set({ 'Content-Type': 'text/html', 'Cache-Control': 'no-store' })
+      .send(renderErrorPage(template, isProd ? undefined : (e as Error).message))
   }
 });
 
