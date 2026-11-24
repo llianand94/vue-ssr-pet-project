@@ -12,6 +12,7 @@ import { useVehicleQuery } from '@/hooks/useVehicleQuery'
 import { useCatalogStore } from '@/stores/catalog'
 import { useCategoriesStore } from '@/stores/categories'
 import { storeToRefs } from 'pinia'
+import type { SsrContext } from '@/types/ssr'
 
 const route = useRoute('catalog')
 const store = useCatalogStore()
@@ -20,17 +21,16 @@ const { vehicle, extra } = useVehicleQuery()
 
 // must be taken synchronously in setup, see PartView
 const ssrContext = import.meta.env.SSR
-  ? useSSRContext<{ notFound?: boolean }>()
+  ? useSSRContext<SsrContext>()
   : undefined
 
 const category = computed(() =>
   route.params.category ? String(route.params.category) : undefined,
 )
-const { items: categories } = storeToRefs(useCategoriesStore())
+const { items: categories, error } = storeToRefs(useCategoriesStore())
 const unknownCategory = computed(
-  () => !!category.value && !categories.value.some((c) => c.slug === category.value),
+  () => !error.value && !!category.value && !categories.value.some((c) => c.slug === category.value),
 )
-
 const categoryName = computed(
   () => categories.value.find((c) => c.slug === category.value)?.name ?? 'Catalog',
 )
@@ -88,8 +88,12 @@ function load() {
 }
 
 onServerPrefetch(async () => {
-  if (unknownCategory.value && ssrContext) ssrContext.notFound = true
   await load()
+  // flags are read after the load, otherwise a failed list is not seen yet
+  if (ssrContext) {
+    if (unknownCategory.value) ssrContext.notFound = true
+    if (store.error || error.value) ssrContext.unavailable = true
+  }
 })
 // browser: the store skips the request if the server already loaded it
 onMounted(load)

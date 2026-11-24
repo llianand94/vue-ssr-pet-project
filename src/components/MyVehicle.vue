@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { useMyVehicleStore } from '@/stores/myVehicle'
+import { useVehicleStore } from '@/stores/vehicles';
+import { computed } from 'vue';
 
 // the car remembered in the cookie; it is in the store already on the server
 const mine = useMyVehicleStore()
+const store = useVehicleStore()
+const error = computed(() => store.error)
+
 </script>
 
 <template>
-  <span v-if="mine.make && mine.model" class="my-vehicle">
+  <span v-if="!error && mine.make && mine.model" class="my-vehicle">
     <RouterLink :to="`/vehicle/${mine.make}/${mine.model}`" :title="`Parts for ${mine.label}`">
       Your car: <strong> {{ mine.label }}</strong>
     </RouterLink>

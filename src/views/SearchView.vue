@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onServerPrefetch, watch } from 'vue'
+import { computed, onMounted, onServerPrefetch, useSSRContext, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { absoluteUrl, listCanonical } from '@/config/site'
@@ -9,11 +9,17 @@ import VehicleSelect from '@/components/VehicleSelect.vue'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useVehicleQuery } from '@/hooks/useVehicleQuery'
 import { useSearchStore } from '@/stores/search'
+import type { SsrContext } from '@/types/ssr'
 
 const route = useRoute('search')
 const store = useSearchStore()
 const { page, limit } = useListQuery()
 const { vehicle, extra } = useVehicleQuery()
+
+// must be taken synchronously in setup, see PartView
+const ssrContext = import.meta.env.SSR
+  ? useSSRContext<SsrContext>()
+  : undefined
 
 const q = computed(() => String(route.query.q ?? '').trim())
 
@@ -50,7 +56,11 @@ function load() {
   })
 }
 
-onServerPrefetch(load)
+onServerPrefetch(async () => {
+  await load()
+  // the search API failed: tell the server to answer 503, not 200
+  if (store.error && ssrContext) ssrContext.unavailable = true
+})
 // browser: the store skips the request if the server already loaded it
 onMounted(load)
 watch([q, vehicle, page, limit], load)

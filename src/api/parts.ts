@@ -7,7 +7,6 @@ import { apiCall, ApiError } from "./http";
 export async function getCategories(): Promise<Category[]>{
   return apiCall<Category[]>('/categories');
 }
-// export const CATEGORIES: Category[] = await getCategories();
 
 // for the sitemap; becomes an API call (or a paginated export) later
 export async function getAllPartSlugs(): Promise<string[]> {

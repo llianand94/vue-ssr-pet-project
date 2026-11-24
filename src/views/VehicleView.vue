@@ -8,6 +8,7 @@ import { listCanonical } from '@/config/site'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useCatalogStore } from '@/stores/catalog'
 import { useVehicleStore } from '@/stores/vehicles'
+import type { SsrContext } from '@/types/ssr'
 
 const route = useRoute('vehicle')
 const store = useCatalogStore()
@@ -16,13 +17,13 @@ const { page, limit } = useListQuery()
 
 // must be taken synchronously in setup, see PartView
 const ssrContext = import.meta.env.SSR
-  ? useSSRContext<{ notFound?: boolean }>()
+  ? useSSRContext<SsrContext>()
   : undefined
 
 const make = computed(() => String(route.params.make))
 const model = computed(() => String(route.params.model))
 const vehicles = computed(() => vehicleStore.vehiclesByModel[`${make.value}/${model.value}`])
-const unknown = computed(() => vehicles.value !== undefined && vehicles.value.length === 0)
+const unknown = computed(() => !vehicleStore.error && vehicles.value !== undefined && vehicles.value.length === 0)
 const name = computed(() => {
   const v = vehicles.value?.[0]
   return v ? `${v.make} ${v.model}` : ''
@@ -55,7 +56,10 @@ async function load() {
 
 onServerPrefetch(async () => {
   await load()
-  if (unknown.value && ssrContext) ssrContext.notFound = true
+  if (ssrContext) {
+    if (unknown.value) ssrContext.notFound = true
+    if (vehicleStore.error || store.error) ssrContext.unavailable = true
+  }  
 })
 // browser: the stores skip requests the server already answered
 onMounted(load)

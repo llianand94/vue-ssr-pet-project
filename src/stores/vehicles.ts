@@ -11,21 +11,37 @@ export const useVehicleStore = defineStore("vehicleStore", {
     modelsByMake: {} as Record<string, Option[]>,
     // key: "make/model"; an empty array means the model does not exist
     vehiclesByModel: {} as Record<string, Vehicle[]>,
+    error: false,
   }),
   actions: {
     async fetchMakes() {
       if (this.makesLoaded) return;
-      this.makes = await getMakes();
-      this.makesLoaded = true;
+      try {
+        this.makes = await getMakes();
+        this.makesLoaded = true;
+        this.error = false;
+      } catch {
+        this.error = true;
+      }
     },
     async fetchModels(make: string) {
       if (this.modelsByMake[make]) return;
-      this.modelsByMake[make] = await getModels(make);
+      try {
+        this.modelsByMake[make] = await getModels(make);
+        this.error = false;
+      } catch {
+        this.error = true;
+      }
     },
     async fetchVehicles(make: string, model: string) {
       const key = `${make}/${model}`;
       if (this.vehiclesByModel[key]) return;
-      this.vehiclesByModel[key] = await getVehicles(make, model);
+      try {
+        this.vehiclesByModel[key] = await getVehicles(make, model);
+        this.error = false;
+      } catch {
+        this.error = true;
+      }
     },
   },
 });

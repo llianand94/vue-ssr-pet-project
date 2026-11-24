@@ -23,6 +23,7 @@ const make = ref(fromUrl()[0])
 const model = ref(fromUrl()[1])
 
 const models = computed(() => store.modelsByMake[make.value] ?? [])
+const error = computed(() => store.error)
 
 async function loadReference() {
   await store.fetchMakes()
@@ -67,7 +68,8 @@ const clear = () => {
 </script>
 
 <template>
-  <form class="form-row" @submit.prevent="submit">
+  <p v-if="error">Error fetching vehicle info</p>
+  <form v-if="!error" class="form-row" @submit.prevent="submit">
     <select v-model="make" aria-label="Make">
       <option value="">Make</option>
       <option v-for="m in store.makes" :key="m.slug" :value="m.slug">{{ m.name }}</option>

@@ -9,12 +9,13 @@ import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useCategoriesStore } from '@/stores/categories';
+import type { SsrContext } from '@/types/ssr';
 
 const route = useRoute('part')
 const store = usePartStore()
 
 const ssrContext = import.meta.env.SSR
-  ? useSSRContext<{ notFound?: boolean }>()
+  ? useSSRContext<SsrContext>()
   : undefined
 
 const slug = computed(() => String(route.params.slug))
@@ -77,7 +78,10 @@ useHead(() => ({
 // server: data is loaded before rendering and goes into window.__PINIA__
 onServerPrefetch(async () => {
   await store.fetchPart(slug.value)
-  if (!part.value && ssrContext) ssrContext.notFound = true
+  if (ssrContext) {
+    if (store.error) ssrContext.unavailable = true
+    else if (!part.value) ssrContext.notFound = true
+  }
 })
 // browser: the store skips the request if the server already loaded it
 onMounted(() => store.fetchPart(slug.value))
