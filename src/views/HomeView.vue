@@ -6,7 +6,8 @@ import { storeToRefs } from 'pinia'
 import { UNAVAILABLE_TEXT } from '@/config/messages'
 
 const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
-const { items: categories, error } = storeToRefs(useCategoriesStore())
+const categoriesStore = useCategoriesStore()
+const { items: categories, error } = storeToRefs(categoriesStore)
 </script>
 
 <template>
@@ -36,7 +37,8 @@ const { items: categories, error } = storeToRefs(useCategoriesStore())
 
     <section>
       <h2>Browse by category</h2>
-      <p v-if="error" class="hint">{{ UNAVAILABLE_TEXT }}</p>
+      <p v-if="error" class="hint status">{{ UNAVAILABLE_TEXT }}<button type="button" class="btn"
+          @click="categoriesStore.load()">Try again</button></p>
       <ul v-else class="categories">
         <li v-for="c in categories" :key="c.slug">
           <RouterLink :to="`/catalog/${c.slug}`" class="category">{{ c.name }}</RouterLink>

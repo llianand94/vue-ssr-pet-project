@@ -104,7 +104,7 @@ watch(slug, (value) => store.fetchPart(value))
       </RouterLink>
     </Breadcrumbs>
     <p v-if="store.loading" class="status">Loading…</p>
-    <p v-else-if="store.error" class="status">{{ UNAVAILABLE_TEXT }}</p>
+    <p v-else-if="store.error" class="status">{{ UNAVAILABLE_TEXT }}<button type="button" class="btn" @click="store.fetchPart(slug)">Try again</button></p>
     <template v-else-if="part">
       <article class="card product">
         <div class="main">

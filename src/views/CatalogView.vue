@@ -122,6 +122,7 @@ watch([category, vehicle, page, limit], load)
     <p v-if="unknownCategory" class="status">There is no such category.</p>
     <PartsResults v-else :items="store.items" :total="store.total" :page="store.page" :page-size="store.pageSize"
       :loading="store.loading" :error="store.error" :extra="extra"
-      :empty-text="vehicle ? 'No parts in this category for the chosen vehicle' : undefined" />
+      :empty-text="vehicle ? 'No parts in this category for the chosen vehicle' : undefined" 
+      @retry="load" />
   </section>
 </template>

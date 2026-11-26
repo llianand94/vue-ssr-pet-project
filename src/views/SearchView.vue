@@ -88,6 +88,7 @@ watch([q, vehicle, page, limit], load)
       :empty-text="
         vehicle ? `Nothing found for “${q}” that fits this vehicle` : `Nothing found for “${q}”`
       "
+      @retry="load"
     />
   </section>
 </template>

@@ -89,6 +89,7 @@ watch([make, model, page, limit], load)
         :page-size="store.pageSize"
         :loading="store.loading"
         :error="store.error"
+        @retry="load"
         empty-text="No parts for this vehicle yet"
       />
     </template>

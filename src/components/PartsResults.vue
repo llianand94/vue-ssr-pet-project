@@ -17,11 +17,12 @@ withDefaults(
   }>(),
   { emptyText: 'No parts found' },
 )
+const emit = defineEmits<{ retry: [] }>()
 </script>
 
 <template>
-  <p v-if="error" class="status">{{ UNAVAILABLE_TEXT }}</p>
-  <p v-else-if="loading" class="status">Loading…</p>
+  <p v-if="loading" class="status">Loading…</p>
+  <p v-else-if="error" class="status">{{ UNAVAILABLE_TEXT }}<button class="btn" type="button" @click="emit('retry')">Try again</button></p>
   <p v-else-if="!items.length" class="status">{{ emptyText }}</p>
   <div v-else class="results">
     <p class="muted">{{ total }} {{ total === 1 ? 'part' : 'parts' }}</p>

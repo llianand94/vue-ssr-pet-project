@@ -70,7 +70,7 @@ const clear = () => {
 </script>
 
 <template>
-  <p v-if="error && !quiet">{{ UNAVAILABLE_TEXT }}</p>
+  <p v-if="error && !quiet" class="status">{{ UNAVAILABLE_TEXT }}<button type="button" class="btn" @click="loadReference">Try again</button></p>
   <form v-if="!error" class="form-row" @submit.prevent="submit">
     <select v-model="make" aria-label="Make">
       <option value="">Make</option>

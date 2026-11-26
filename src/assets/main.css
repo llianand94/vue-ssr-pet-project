@@ -65,6 +65,35 @@ a,
   cursor: not-allowed;
 }
 
+/* a stand-alone button (outside .form-row), e.g. "Try again" in the error states */
+.btn {
+  display: inline-block;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  color: #fff;
+  background: hsla(160, 100%, 30%, 1);
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: hsla(160, 100%, 25%, 1);
+  }
+}
+
+/* inside a status message the button goes on its own line, centered */
+.status .btn {
+  display: block;
+  margin: var(--space-sm) auto 0;
+}
+
 /* page layout shared by all views */
 .page {
   display: flex;
