@@ -4,13 +4,18 @@ export class ApiError extends Error {
   }
 }
 
+export type ApiOptions = {
+  method?: "GET" | "POST";
+  query?: Record<string, string | number | undefined>;
+  body?: Record<string, unknown>;
+};
+
 export async function apiCall<T>(
   path: string,
-  query: Record<string, string | number | undefined> = {}
+  { method = "GET", query = {}, body }: ApiOptions = {}
 ): Promise<T> {
-  let base = import.meta.env.VITE_API_URL;
+  const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
   if (!base) throw new Error("VITE_API_URL is not set");
-  base = base.replace(/\/$/, "");
 
   const qs = new URLSearchParams(
     Object.entries(query)
@@ -18,9 +23,15 @@ export async function apiCall<T>(
       .map(([k, v]) => [k, String(v)])
   ).toString();
   const url = `${base}${path}${qs ? `?${qs}` : ""}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  if (!res.ok)
-    throw new ApiError(res.status, `GET ${path} failed: ${res.status}`);
 
-  return res.json() as T;
+  const res = await fetch(url, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok)
+    throw new ApiError(res.status, `${method} ${path} failed: ${res.status}`);
+
+  return res.json() as Promise<T>;
 }

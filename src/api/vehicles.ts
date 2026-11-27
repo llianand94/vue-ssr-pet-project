@@ -27,5 +27,5 @@ export async function getAllModels(): Promise<{ make: string; model: string }[]>
 
 // every generation and engine of one model
 export async function getVehicles(makeSlug: string, modelSlug: string): Promise<Vehicle[]> {
-  return apiCall<Vehicle[]>(`/vehicles`, {make: makeSlug, model: modelSlug});
+  return apiCall<Vehicle[]>(`/vehicles`, { query: { make: makeSlug, model: modelSlug } });
 }

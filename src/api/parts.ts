@@ -40,7 +40,7 @@ export async function getParts(params: {
   limit?: number;
 }): Promise<PartsPage> {
   const { category, vehicle, page = 1, limit } = params;
-  return apiCall<PartsPage>("/parts", { category, ...vehicle, page, limit });
+  return apiCall<PartsPage>("/parts", { query: { category, ...vehicle, page, limit } });
 }
 
 export async function searchParts(params: {
@@ -52,5 +52,5 @@ export async function searchParts(params: {
   const { q, vehicle, page = 1, limit } = params;
   if (params.q.trim() === "") return paginate([], page, limit);
 
-  return apiCall<PartsPage>("/parts/search", { q, page, limit, ...vehicle });
+  return apiCall<PartsPage>("/parts/search", { query: { q, page, limit, ...vehicle } });
 }
