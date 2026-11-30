@@ -75,6 +75,33 @@ app.get("/robots.txt", async (_req, res) => {
   res.type("text/plain").send(buildRobots());
 });
 
+app.use("/admin", async (req, res) => {
+  try {
+    const url = req.originalUrl;
+    const template = await runtime.getTemplate(url);
+
+    const page = template
+      .replace("<!--head-tags-->", "")
+      .replace("<!--ssr-outlet-->", "");
+    res
+      .status(200)
+      .set({ "Content-Type": "text/html", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" })
+      .send(page);
+  } catch (e) {
+    runtime.onError(e as Error);
+    console.error(e);
+    const template = await runtime
+      .getTemplate(req.originalUrl)
+      .catch(() => undefined);
+    res
+      .status(500)
+      .set({ "Content-Type": "text/html", "Cache-Control": "no-store" })
+      .send(
+        renderErrorPage(template, isProd ? undefined : (e as Error).message)
+      );
+  }
+});
+
 app.use("*all", async (req, res) => {
   try {
     const url = req.originalUrl;

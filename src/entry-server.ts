@@ -35,7 +35,7 @@ export async function render(url: string, cookie?: string) {
   const html = await renderToString(app, ctx);
   // tags collected from useHead()/useSeoMeta() while rendering
   const { headTags } = head.render();
-  const isNoRoute = router.currentRoute.value.matched[0]?.name === "all";
+  const isNoRoute = router.currentRoute.value.matched.some(r => r.name === "all");
 
   return {
     html,

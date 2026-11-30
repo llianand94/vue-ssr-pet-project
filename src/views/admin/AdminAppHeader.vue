@@ -1,0 +1,105 @@
+<script setup lang="ts">
+import { apiCall } from '@/api/http'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+// TODO: move into the auth store (and clear the user there)
+async function logout() {
+  try {
+    await apiCall('/auth/logout', { method: 'POST' })
+  } catch (e) {
+    console.error(e)
+  }
+  router.push({ name: 'admin-login' })
+}
+</script>
+
+<template>
+  <header class="app-header">
+    <RouterLink to="/admin" class="brand">
+      <span class="logo" aria-hidden="true">⚙</span>
+      Admins Dashboard
+    </RouterLink>
+
+    <nav class="main-nav" aria-label="Main">
+      <RouterLink to="/admin/parts">Parts</RouterLink>
+      <!-- <RouterLink to="/admin/import">Import</RouterLink> -->
+      <button class="logout" type="button" @click="logout">Logout</button>
+    </nav>
+  </header>
+</template>
+
+<style scoped>
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background-soft);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0;
+  color: var(--color-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: #fff;
+  background: hsla(160, 100%, 30%, 1);
+}
+
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.main-nav a {
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-text);
+}
+
+.main-nav .logout {
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-text);
+  background: none;
+  cursor: pointer;
+}
+
+.main-nav a.router-link-active {
+  border-color: var(--color-border-hover);
+  background: var(--color-background);
+}
+
+@media (hover: hover) {
+  .main-nav a:hover {
+    border-color: var(--color-border-hover);
+  }
+  .main-nav .logout:hover {
+    border-color: var(--color-border-hover);
+  }
+  .brand:hover {
+    background: none;
+  }
+}
+</style>

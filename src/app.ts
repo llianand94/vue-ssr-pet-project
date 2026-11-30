@@ -1,4 +1,4 @@
-import { createSSRApp } from "vue";
+import { createSSRApp, createApp as createNotSSRApp } from "vue";
 import { createPinia } from "pinia";
 import App from "./App.vue";
 import { createAppRouter } from "./router";
@@ -7,7 +7,7 @@ import type { VueHeadClient } from "@unhead/vue/client";
 
 // head differs between server and browser
 export function createApp(history: RouterHistory, head: VueHeadClient<any, any>) {
-  const app = createSSRApp(App);
+  const app = history.location.startsWith('/admin') ? createNotSSRApp(App) : createSSRApp(App);
   const router = createAppRouter(history);
   const pinia = createPinia();
 

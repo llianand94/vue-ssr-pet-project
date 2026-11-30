@@ -1,0 +1,27 @@
+import type { RouteRecordRaw } from "vue-router";
+
+export const adminRoutes: RouteRecordRaw[] = [
+  {
+    path: "/admin/login",
+    name: "admin-login",
+    component: () => import("@/views/admin/AdminLoginView.vue"),
+    meta: { admin: true, public: true },
+  },
+  {
+    path: "/admin",
+    component: () => import("@/layouts/AdminLayout.vue"),
+    meta: { admin: true },
+    children: [
+      {
+        path: "",
+        name: "admin",
+        component: () => import("@/views/admin/AdminView.vue"),
+      },
+      {
+        path: "parts",
+        name: "admin-parts",
+        component: () => import("@/views/admin/AdminPartsView.vue"),
+      },
+    ],
+  },
+];
