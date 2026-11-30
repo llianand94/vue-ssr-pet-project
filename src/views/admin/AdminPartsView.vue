@@ -35,9 +35,9 @@ function onDelete(_id: number) {}
 </script>
 
 <template>
-  <section class="admin-parts">
+  <section class="page">
     <header class="toolbar">
-      <h2>Parts</h2>
+      <h1>Parts</h1>
       <button class="btn" type="button" @click="onCreate">+ New part</button>
     </header>
 
@@ -85,7 +85,6 @@ function onDelete(_id: number) {}
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-md);
 }
 
 .table {
