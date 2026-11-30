@@ -8,7 +8,7 @@ export type ApiOptions = {
   method?: "GET" | "POST";
   query?: Record<string, string | number | undefined>;
   body?: Record<string, unknown>;
-  credentials?: RequestCredentials; 
+  credentials?: RequestCredentials;
 };
 
 export async function apiCall<T>(

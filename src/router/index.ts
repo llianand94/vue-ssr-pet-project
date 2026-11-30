@@ -13,10 +13,14 @@ export function createAppRouter(history: RouterHistory) {
     ],
   });
   router.beforeEach(async (to) => {
-    if (!to.meta?.admin || to.meta?.public) return true;
+    if (!to.meta?.admin) return true;
     const auth = useAuthStore();
     if (!auth.loaded) await auth.fetchMe();
-    return auth.isAuthenticated ? true : { name: "admin-login", query: { redirect: to.fullPath } };
+    // the login page is public, but a logged-in user has no reason to see it
+    if (to.meta.public) return auth.isAuthenticated ? { name: "admin" } : true;
+    return auth.isAuthenticated
+      ? true
+      : { name: "admin-login", query: { redirect: to.fullPath } };
   });
   return router;
 }
