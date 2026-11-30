@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { apiCall } from '@/api/http'
+import { useAuthStore } from '@/stores/auth'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
+const auth = useAuthStore()
 
-// TODO: move into the auth store (and clear the user there)
 async function logout() {
-  try {
-    await apiCall('/auth/logout', { method: 'POST' })
-  } catch (e) {
-    console.error(e)
-  }
+
+  await auth.logout();
+
   router.push({ name: 'admin-login' })
 }
 </script>
@@ -95,9 +93,11 @@ async function logout() {
   .main-nav a:hover {
     border-color: var(--color-border-hover);
   }
+
   .main-nav .logout:hover {
     border-color: var(--color-border-hover);
   }
+
   .brand:hover {
     background: none;
   }

@@ -8,11 +8,12 @@ export type ApiOptions = {
   method?: "GET" | "POST";
   query?: Record<string, string | number | undefined>;
   body?: Record<string, unknown>;
+  credentials?: RequestCredentials; 
 };
 
 export async function apiCall<T>(
   path: string,
-  { method = "GET", query = {}, body }: ApiOptions = {}
+  { method = "GET", query = {}, body, credentials }: ApiOptions = {}
 ): Promise<T> {
   const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
   if (!base) throw new Error("VITE_API_URL is not set");
@@ -25,7 +26,7 @@ export async function apiCall<T>(
   const url = `${base}${path}${qs ? `?${qs}` : ""}`;
 
   const res = await fetch(url, {
-    credentials: 'include',
+    credentials,
     method,
     headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,

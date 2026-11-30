@@ -11,8 +11,8 @@ export function createApp(history: RouterHistory, head: VueHeadClient<any, any>)
   const router = createAppRouter(history);
   const pinia = createPinia();
 
-  app.use(router);
   app.use(pinia);
+  app.use(router);
   app.use(head);
 
   return { app, router, pinia };
