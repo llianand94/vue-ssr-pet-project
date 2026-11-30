@@ -22,6 +22,8 @@ async function logout() {
 
     <nav class="main-nav" aria-label="Main">
       <RouterLink to="/admin/parts">Parts</RouterLink>
+      <!-- plain link: the public site is server-rendered, so load it from the server -->
+      <a href="/">View site</a>
       <!-- <RouterLink to="/admin/import">Import</RouterLink> -->
       <button class="logout" type="button" @click="logout">Logout</button>
     </nav>
