@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import type { Vehicle } from '@/types/vehicle'
 
-const props = defineProps<{ vehicles: Vehicle[] }>()
+const props = defineProps<{ vehicles: Vehicle[]; removable?: boolean }>()
+const emit = defineEmits<{ remove: [id: number] }>()
 
 // one group per make + model, so a part that fits dozens of cars stays readable
 const groups = computed(() => {
@@ -29,7 +30,16 @@ const years = (v: Vehicle) => `${v.yearFrom}–${v.yearTo ?? 'now'}`
         </summary>
         <ul class="items">
           <li v-for="v in g.items" :key="v.id">
-            {{ v.generation }} · {{ years(v) }} · {{ v.engine }}
+            <span>{{ v.generation }} · {{ years(v) }} · {{ v.engine }}</span>
+            <button
+              v-if="removable"
+              class="remove"
+              type="button"
+              :aria-label="`Remove ${g.title} ${v.generation} ${v.engine}`"
+              @click="emit('remove', v.id)"
+            >
+              ×
+            </button>
           </li>
         </ul>
       </details>
@@ -64,5 +74,22 @@ summary {
 .items {
   margin-top: var(--space-sm);
   color: var(--color-text-muted);
+}
+
+.items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.remove {
+  padding: 0 10px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 8px;
+  font-size: 1.1rem;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
 }
 </style>

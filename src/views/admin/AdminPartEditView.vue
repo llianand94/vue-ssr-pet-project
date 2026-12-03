@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAdminPart, updateAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
-import FitmentList from '@/components/admin/FitmentList.vue'
+import FitmentEditor from '@/components/admin/FitmentEditor.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -25,7 +25,7 @@ function toPayload(f: AdminPart): AdminPartUpdate {
     // an emptied number input gives '', which means "price on request"
     price: (f.price as unknown) === '' || f.price === null ? null : Number(f.price),
     categoryId: f.categoryId,
-    vehicleIds: (f.vehicles ?? []).map((v) => v.id),
+    vehicleIds: (f.vehicles ?? []).map((v) => v.id).sort((a, b) => a - b),
   }
 }
 
@@ -119,7 +119,7 @@ async function onSubmit() {
         </ul>
 
         <p class="muted">Fits vehicles ({{ form.vehicles?.length ?? 0 }})</p>
-        <FitmentList :vehicles="form.vehicles ?? []" />
+        <FitmentEditor :model-value="form.vehicles ?? []" @update:model-value="form.vehicles = $event" />
 
         <div class="actions">
           <p v-if="saveError" class="note error" role="alert">{{ saveError }}</p>
