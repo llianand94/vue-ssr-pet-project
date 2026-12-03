@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { getParts } from '@/api/parts'
 import { useListQuery } from '@/hooks/useListQuery'
 import Pagination from '@/ui/Pagination.vue'
+import PageSize from '@/ui/PageSize.vue'
 import type { PartsPage } from '@/types/catalog'
 import { useRouter } from 'vue-router'
 
@@ -30,6 +31,14 @@ async function load() {
 // reload when ?page= or ?limit= changes; immediate = first load on mount
 watch([page, limit], load, { immediate: true })
 
+// "Showing 3–4 of 17"
+const range = computed(() => {
+  const d = data.value
+  if (!d?.items.length) return ''
+  const from = (d.page - 1) * d.pageSize + 1
+  return `Showing ${from}–${from + d.items.length - 1} of ${d.total}`
+})
+
 // TODO: complete handlers
 function onCreate() {}
 function onEdit(id: number) {
@@ -53,6 +62,7 @@ function onDelete(_id: number) {}
     <p v-else-if="!data?.items.length" class="status">No parts yet</p>
 
     <template v-else>
+      <p class="muted">{{ range }}</p>
       <table class="table">
         <thead>
           <tr>
@@ -78,8 +88,10 @@ function onDelete(_id: number) {}
           </tr>
         </tbody>
       </table>
-      <br />
-      <Pagination :page="page" :total="data.total" :page-size="data.pageSize" />
+      <div class="footer">
+        <PageSize :page-size="data.pageSize" />
+        <Pagination :page="page" :total="data.total" :page-size="data.pageSize" />
+      </div>
     </template>
   </section>
 </template>
@@ -101,6 +113,14 @@ function onDelete(_id: number) {}
   padding: var(--space-sm);
   border-bottom: 1px solid var(--color-border);
   text-align: left;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
 }
 
 .actions {
