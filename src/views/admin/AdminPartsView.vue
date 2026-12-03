@@ -40,7 +40,9 @@ const range = computed(() => {
 })
 
 // TODO: complete handlers
-function onCreate() {}
+function onCreate() {
+  router.push({ name: 'admin-part-new' })
+}
 function onEdit(id: number) {
   router.push({ name: 'admin-part', params: { id }})
 }

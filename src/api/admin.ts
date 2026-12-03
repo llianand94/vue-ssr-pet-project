@@ -20,3 +20,12 @@ export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<Admi
     handleUnauthorized: false,
   });
 }
+
+export function createAdminPart(body: AdminPartUpdate): Promise<AdminPart> {
+  return apiCall<AdminPart>("/admin/parts", {
+    method: "POST",
+    body,
+    credentials: "include",
+    handleUnauthorized: false,
+  });
+}
