@@ -92,7 +92,7 @@ async function onSubmit() {
 
 <template>
   <section class="page">
-    <RouterLink to="/admin/parts" class="muted">← Parts</RouterLink>
+    <RouterLink to="/admin/parts" class="back">← Parts</RouterLink>
 
     <p v-if="loading" class="status">Loading…</p>
     <p v-else-if="notFound" class="status">There is no part with id {{ id }}.</p>
@@ -121,12 +121,14 @@ async function onSubmit() {
         <p class="muted">Fits vehicles ({{ form.vehicles?.length ?? 0 }})</p>
         <FitmentList :vehicles="form.vehicles ?? []" />
 
-        <p v-if="saveError" role="alert">{{ saveError }}</p>
-        <p v-else-if="dirty" class="muted">Unsaved changes</p>
-        <p v-else-if="saved" class="muted">Saved</p>
-        <button class="btn" type="submit" :disabled="saving || !dirty">
-          {{ saving ? 'Saving…' : 'Save' }}
-        </button>
+        <div class="actions">
+          <p v-if="saveError" class="note error" role="alert">{{ saveError }}</p>
+          <p v-else-if="dirty" class="note muted">Unsaved changes</p>
+          <p v-else-if="saved" class="note muted">Saved</p>
+          <button class="btn save" type="submit" :disabled="saving || !dirty">
+            {{ saving ? 'Saving…' : 'Save changes' }}
+          </button>
+        </div>
       </form>
     </template>
   </section>
@@ -148,5 +150,51 @@ async function onSubmit() {
 .chips {
   list-style: none;
   padding: 0;
+}
+
+/* same look as the "back" button on the public part page */
+.back {
+  align-self: flex-start;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 8px;
+  color: var(--color-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  background: var(--color-background-soft);
+}
+
+@media (hover: hover) {
+  .back:hover {
+    border-color: hsla(160, 100%, 30%, 1);
+    background: hsla(160, 100%, 37%, 0.12);
+  }
+}
+
+/* status on the left, the main action on the right */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm) var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.note {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.error {
+  color: #c0392b;
+}
+
+.save {
+  min-width: 160px;
+  padding: 12px 28px;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 </style>
