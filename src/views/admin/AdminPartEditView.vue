@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAdminPart, updateAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
 import FitmentEditor from '@/components/admin/FitmentEditor.vue'
+import { useCategoriesStore } from '@/stores/categories'
+import { storeToRefs } from 'pinia'
 
 const route = useRoute()
 const router = useRouter()
 const id = computed(() => Number(route.params.id))
-
+const categoriesStore = useCategoriesStore()
+const { items: categories } = storeToRefs(categoriesStore)
 // a local copy, so edits do not touch the loaded data until saved
 const form = ref<AdminPart | null>(null)
 const loading = ref(false)
@@ -88,6 +91,8 @@ async function onSubmit() {
     saving.value = false
   }
 }
+
+onMounted(() => categoriesStore.load())
 </script>
 
 <template>
@@ -111,7 +116,13 @@ async function onSubmit() {
         <label>Description <textarea v-model="form.description" rows="3" /></label>
         <label>Price, € (empty = on request) <input v-model.number="form.price" type="number" min="0"
             step="0.01" /></label>
-        <label>Category id <input v-model.number="form.categoryId" disabled type="number" required /></label>
+
+        <label>Category
+          <select v-model.number="form.categoryId" required>
+            <option v-for="c in categories" :key="c.id" :value="c.id" :selected="form.categoryId === c.id">{{ c.name }}
+            </option>
+          </select>
+        </label>
 
         <p class="muted">Part numbers</p>
         <ul class="chips">

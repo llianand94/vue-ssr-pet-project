@@ -1,6 +1,6 @@
 import type { Part } from "./part";
 
-export interface Category { slug: string; name: string };
+export interface Category { id: number; slug: string; name: string };
 
 export interface PartsPage {
   items: Part[]
