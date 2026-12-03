@@ -1,4 +1,4 @@
-import type { AdminPart } from "@/types/part";
+import type { AdminPart, AdminPartUpdate } from "@/types/part";
 import { apiCall, ApiError } from "./http";
 
 // admin requests carry the session cookie; public ones do not
@@ -9,4 +9,12 @@ export async function getAdminPart(id: number): Promise<AdminPart | null> {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;
   }
+}
+
+export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<AdminPart> {
+  return apiCall<AdminPart>(`/admin/parts/${id}`, {
+    method: "PATCH",
+    body,
+    credentials: "include",
+  });
 }

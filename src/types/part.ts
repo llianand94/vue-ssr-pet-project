@@ -13,6 +13,17 @@ export interface Part {
   categorySlug: string
 }
 
+// body of PATCH /admin/parts/:id; fitment is sent as ids
+export interface AdminPartUpdate {
+  slug: string
+  name: string
+  brand: string
+  description: string
+  price: number | null
+  categoryId: number
+  vehicleIds: number[]
+}
+
 // GET /admin/parts/:id
 export interface AdminPart {
   id: number

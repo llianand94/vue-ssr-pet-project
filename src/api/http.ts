@@ -5,9 +5,9 @@ export class ApiError extends Error {
 }
 
 export type ApiOptions = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH";
   query?: Record<string, string | number | undefined>;
-  body?: Record<string, unknown>;
+  body?: object;
   credentials?: RequestCredentials;
 };
 

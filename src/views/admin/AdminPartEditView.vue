@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getAdminPart } from '@/api/admin'
+import { getAdminPart, updateAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
-import type { AdminPart } from '@/types/part'
+import type { AdminPart, AdminPartUpdate } from '@/types/part'
 import FitmentList from '@/components/admin/FitmentList.vue'
 
 const route = useRoute()
@@ -16,6 +16,28 @@ const loading = ref(false)
 const error = ref<string | null>(null)
 const notFound = ref(false)
 
+function toPayload(f: AdminPart): AdminPartUpdate {
+  return {
+    slug: f.slug,
+    name: f.name,
+    brand: f.brand,
+    description: f.description,
+    // an emptied number input gives '', which means "price on request"
+    price: (f.price as unknown) === '' || f.price === null ? null : Number(f.price),
+    categoryId: f.categoryId,
+    vehicleIds: (f.vehicles ?? []).map((v) => v.id),
+  }
+}
+
+// the payload as last loaded or saved; the form is dirty when it differs from this
+const baseline = ref('')
+const dirty = computed(() => !!form.value && JSON.stringify(toPayload(form.value)) !== baseline.value)
+
+function setForm(part: AdminPart) {
+  form.value = structuredClone(part)
+  baseline.value = JSON.stringify(toPayload(part))
+}
+
 async function load() {
   loading.value = true
   error.value = null
@@ -23,7 +45,7 @@ async function load() {
   try {
     const part = await getAdminPart(id.value)
     if (!part) notFound.value = true
-    else form.value = structuredClone(part)
+    else setForm(part)
   } catch (e) {
     // an expired session: go to login and come back here afterwards
     if (e instanceof ApiError && e.status === 401) {
@@ -38,8 +60,34 @@ async function load() {
 
 watch(id, load, { immediate: true })
 
-// TODO: save needs PATCH /admin/parts/:id; apiCall supports only GET and POST for now
-function onSubmit() { }
+const saving = ref(false)
+const saveError = ref<string | null>(null)
+const saved = ref(false)
+
+watch(dirty, (d) => {
+  if (d) saved.value = false
+})
+
+async function onSubmit() {
+  if (!form.value) return
+  saving.value = true
+  saveError.value = null
+  saved.value = false
+  try {
+    const updated = await updateAdminPart(id.value, toPayload(form.value))
+    setForm(updated)
+    saved.value = true
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) {
+      router.push({ name: 'admin-login', query: { redirect: route.fullPath } })
+      return
+    }
+    saveError.value =
+      e instanceof ApiError && e.status === 400 ? 'Some fields are invalid' : (e as Error).message
+  } finally {
+    saving.value = false
+  }
+}
 </script>
 
 <template>
@@ -63,7 +111,7 @@ function onSubmit() { }
         <label>Description <textarea v-model="form.description" rows="3" /></label>
         <label>Price, € (empty = on request) <input v-model.number="form.price" type="number" min="0"
             step="0.01" /></label>
-        <label>Category id <input v-model.number="form.categoryId" type="number" required /></label>
+        <label>Category id <input v-model.number="form.categoryId" disabled type="number" required /></label>
 
         <p class="muted">Part numbers</p>
         <ul class="chips">
@@ -73,7 +121,12 @@ function onSubmit() { }
         <p class="muted">Fits vehicles ({{ form.vehicles?.length ?? 0 }})</p>
         <FitmentList :vehicles="form.vehicles ?? []" />
 
-        <button class="btn" type="submit" disabled title="Saving is not available yet">Save</button>
+        <p v-if="saveError" role="alert">{{ saveError }}</p>
+        <p v-else-if="dirty" class="muted">Unsaved changes</p>
+        <p v-else-if="saved" class="muted">Saved</p>
+        <button class="btn" type="submit" :disabled="saving || !dirty">
+          {{ saving ? 'Saving…' : 'Save' }}
+        </button>
       </form>
     </template>
   </section>
