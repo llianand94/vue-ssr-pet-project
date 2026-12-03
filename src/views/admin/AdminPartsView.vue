@@ -4,8 +4,10 @@ import { getParts } from '@/api/parts'
 import { useListQuery } from '@/hooks/useListQuery'
 import Pagination from '@/ui/Pagination.vue'
 import type { PartsPage } from '@/types/catalog'
+import { useRouter } from 'vue-router'
 
 // admin is client-only (no SSR), so a plain watch is enough: no onServerPrefetch
+const router = useRouter()
 const { page, limit } = useListQuery()
 
 const data = ref<PartsPage | null>(null)
@@ -30,7 +32,9 @@ watch([page, limit], load, { immediate: true })
 
 // TODO: complete handlers
 function onCreate() {}
-function onEdit(_id: number) {}
+function onEdit(id: number) {
+  router.push({ name: 'admin-part', params: { id }})
+}
 function onDelete(_id: number) {}
 </script>
 

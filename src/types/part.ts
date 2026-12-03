@@ -1,3 +1,5 @@
+import type { Vehicle } from './vehicle'
+
 export interface Part {
   id: number
   slug: string
@@ -9,4 +11,19 @@ export interface Part {
   // null = price on request
   price: number | null
   categorySlug: string
+}
+
+// GET /admin/parts/:id
+export interface AdminPart {
+  id: number
+  slug: string
+  name: string
+  brand: string
+  description: string
+  // null = price on request
+  price: number | null
+  categoryId: number
+  specs: Record<string, unknown> | null
+  partNumbers: string[]
+  vehicles: Vehicle[] | null
 }

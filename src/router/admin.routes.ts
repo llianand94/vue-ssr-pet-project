@@ -22,6 +22,11 @@ export const adminRoutes: RouteRecordRaw[] = [
         name: "admin-parts",
         component: () => import("@/views/admin/AdminPartsView.vue"),
       },
+      {
+        path: "parts/:id(\\d+)",
+        name: "admin-part",
+        component: () => import("@/views/admin/AdminPartEditView.vue"),
+      },
     ],
   },
 ];
