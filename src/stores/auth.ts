@@ -16,6 +16,11 @@ export const useAuthStore = defineStore("auth-store", {
     isAuthenticated: (state) => !!state.user,
   },
   actions: {
+    // the server no longer accepts our session (expired cookie)
+    expire() {
+      this.user = null;
+      this.loaded = true;
+    },
     async fetchMe() {
       if (this.user) return;
 

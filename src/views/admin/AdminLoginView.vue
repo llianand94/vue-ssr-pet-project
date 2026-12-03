@@ -11,6 +11,7 @@ const route = useRoute()
 const router = useRouter()
 
 const form = ref({ email: '', password: '' })
+const expired = route.query.expired === '1'
 const loading = ref(false)
 const error = ref<string | null>(null)
 
@@ -50,6 +51,9 @@ async function onSubmit() {
       </label>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <p v-else-if="expired" class="muted" role="status">
+        Your session expired, please sign in again.
+      </p>
 
       <button class="btn" type="submit" :disabled="loading">
         {{ loading ? 'Signing in…' : 'Sign in' }}

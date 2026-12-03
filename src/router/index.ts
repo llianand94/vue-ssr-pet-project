@@ -3,6 +3,7 @@ import { adminRoutes } from "./admin.routes.ts";
 import PublicLayout from "@/layouts/PublicLayout.vue";
 import { publicRoutes } from "./public.routes.ts";
 import { useAuthStore } from "@/stores/auth.ts";
+import { setUnauthorizedHandler } from "@/api/http.ts";
 
 export function createAppRouter(history: RouterHistory) {
   const router = createRouter({
@@ -22,5 +23,14 @@ export function createAppRouter(history: RouterHistory) {
       ? true
       : { name: "admin-login", query: { redirect: to.fullPath } };
   });
+  // client only: the server never makes authenticated calls
+  if (!import.meta.env.SSR) {
+    setUnauthorizedHandler(() => {
+      const current = router.currentRoute.value;
+      if (current.meta.public) return;
+      useAuthStore().expire();
+      router.push({ name: "admin-login", query: { redirect: current.fullPath, expired: "1" } });
+    });
+  }
   return router;
 }

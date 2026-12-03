@@ -50,11 +50,8 @@ async function load() {
     if (!part) notFound.value = true
     else setForm(part)
   } catch (e) {
-    // an expired session: go to login and come back here afterwards
-    if (e instanceof ApiError && e.status === 401) {
-      router.push({ name: 'admin-login', query: { redirect: route.fullPath } })
-      return
-    }
+    // an expired session: the API client is already sending us to the login page
+    if (e instanceof ApiError && e.status === 401) return
     error.value = (e as Error).message
   } finally {
     loading.value = false
@@ -66,6 +63,7 @@ watch(id, load, { immediate: true })
 const saving = ref(false)
 const saveError = ref<string | null>(null)
 const saved = ref(false)
+const sessionExpired = ref(false)
 
 watch(dirty, (d) => {
   if (d) saved.value = false
@@ -75,14 +73,16 @@ async function onSubmit() {
   if (!form.value) return
   saving.value = true
   saveError.value = null
+  sessionExpired.value = false
   saved.value = false
   try {
     const updated = await updateAdminPart(id.value, toPayload(form.value))
     setForm(updated)
     saved.value = true
   } catch (e) {
+    // stay on the page: a redirect would throw the unsaved edits away
     if (e instanceof ApiError && e.status === 401) {
-      router.push({ name: 'admin-login', query: { redirect: route.fullPath } })
+      sessionExpired.value = true
       return
     }
     saveError.value =
@@ -133,7 +133,12 @@ onMounted(() => categoriesStore.load())
         <FitmentEditor :model-value="form.vehicles ?? []" @update:model-value="form.vehicles = $event" />
 
         <div class="actions">
-          <p v-if="saveError" class="note error" role="alert">{{ saveError }}</p>
+          <p v-if="sessionExpired" class="note error" role="alert">
+            Your session expired.
+            <a href="/admin/login" target="_blank" rel="noopener">Sign in again</a>
+            in a new tab, then press Save.
+          </p>
+          <p v-else-if="saveError" class="note error" role="alert">{{ saveError }}</p>
           <p v-else-if="dirty" class="note muted">Unsaved changes</p>
           <p v-else-if="saved" class="note muted">Saved</p>
           <button class="btn save" type="submit" :disabled="saving || !dirty">

@@ -16,5 +16,7 @@ export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<Admi
     method: "PATCH",
     body,
     credentials: "include",
+    // keep the page and the unsaved edits when the session has expired
+    handleUnauthorized: false,
   });
 }
