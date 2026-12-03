@@ -1,40 +1,97 @@
 <script setup lang="ts">
-import { useAuthStore } from '@/stores/auth';
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useSeoMeta } from '@unhead/vue'
+import { useAuthStore } from '@/stores/auth'
 
-const auth = useAuthStore();
-const router = useRouter();
-const formState = ref({ email: '', password: '' })
+useSeoMeta({ title: 'Admin login', robots: 'noindex' })
+
+const auth = useAuthStore()
+const route = useRoute()
+const router = useRouter()
+
+const form = ref({ email: '', password: '' })
 const loading = ref(false)
-const error = ref<string | null>()
+const error = ref<string | null>(null)
+
+// only a path on this site: "//host" and "https://host" would be an open redirect
+function redirectTarget() {
+  const raw = route.query.redirect
+  return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/admin'
+}
 
 async function onSubmit() {
-  loading.value = true;
-  error.value = null;
+  loading.value = true
+  error.value = null
   try {
-    const res = await auth.login(formState.value)
-    if (!res) throw new Error("invalid login creds")
-    const raw = router.currentRoute.value.query.redirect
-    const target = typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/admin'
-    router.push(target)
+    await auth.login(form.value)
+    await router.push(redirectTarget())
   } catch (e) {
-    console.error(e);
     error.value = (e as Error).message
+    form.value.password = ''
   } finally {
-    loading.value = false;
+    loading.value = false
   }
 }
 </script>
 
 <template>
-  <form @submit.prevent="onSubmit">
-    <h2>Admin login</h2>
-    <label for="email">Email <input id="email" v-model="formState.email" type="email" placeholder="Enter email"
-        required /></label>
-    <label for="password">Password <input id="password" v-model="formState.password" type="password"
-        placeholder="Enter password" required /></label>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <button type="submit" :disabled="loading">{{ loading ? "Loading..." : "Login" }}</button>
-  </form>
+  <main class="login">
+    <form class="card form" @submit.prevent="onSubmit">
+      <h1>Admin login</h1>
+
+      <label>
+        Email
+        <input v-model.trim="form.email" type="email" autocomplete="username" required autofocus />
+      </label>
+      <label>
+        Password
+        <input v-model="form.password" type="password" autocomplete="current-password" required />
+      </label>
+
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
+
+      <button class="btn" type="submit" :disabled="loading">
+        {{ loading ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </main>
 </template>
+
+<style scoped>
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: var(--space-lg);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 360px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+.error {
+  margin: 0;
+  color: #c0392b;
+}
+</style>
