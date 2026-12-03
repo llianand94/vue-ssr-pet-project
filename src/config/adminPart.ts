@@ -1,0 +1,29 @@
+import type { AdminPart, AdminPartUpdate } from "@/types/part";
+
+// a blank part for the "new part" form
+export const emptyPart = (): AdminPart => ({
+  id: 0,
+  slug: "",
+  name: "",
+  brand: "",
+  description: "",
+  price: null,
+  categoryId: 0,
+  specs: null,
+  partNumbers: [],
+  vehicles: [],
+});
+
+// what the API gets; also what "changed" is measured on, so both always agree
+export function toPayload(f: AdminPart): AdminPartUpdate {
+  return {
+    slug: f.slug,
+    name: f.name,
+    brand: f.brand,
+    description: f.description,
+    // an emptied number input gives '', which means "price on request"
+    price: (f.price as unknown) === "" || f.price === null ? null : Number(f.price),
+    categoryId: f.categoryId,
+    vehicleIds: (f.vehicles ?? []).map((v) => v.id).sort((a, b) => a - b),
+  };
+}
