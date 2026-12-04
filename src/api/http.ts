@@ -11,7 +11,7 @@ export function setUnauthorizedHandler(fn: (() => void) | undefined) {
 }
 
 export type ApiOptions = {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   query?: Record<string, string | number | undefined>;
   body?: object;
   credentials?: RequestCredentials;
@@ -45,6 +45,7 @@ export async function apiCall<T>(
     onUnauthorized?.();
   if (!res.ok)
     throw new ApiError(res.status, `${method} ${path} failed: ${res.status}`);
-
+  
+  if (res.status === 204 ) return undefined as T;
   return res.json() as Promise<T>;
 }

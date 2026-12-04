@@ -6,6 +6,8 @@ import Pagination from '@/ui/Pagination.vue'
 import PageSize from '@/ui/PageSize.vue'
 import type { PartsPage } from '@/types/catalog'
 import { useRouter } from 'vue-router'
+import { ApiError } from '@/api/http'
+import { deleteAdminPart } from '@/api/admin'
 
 // admin is client-only (no SSR), so a plain watch is enough: no onServerPrefetch
 const router = useRouter()
@@ -14,6 +16,8 @@ const { page, limit } = useListQuery()
 const data = ref<PartsPage | null>(null)
 const loading = ref(false)
 const error = ref<string | null>(null)
+const deletingId = ref<number | null>(null)
+const deletingError = ref<string | null>(null)
 
 async function load() {
   loading.value = true
@@ -39,14 +43,40 @@ const range = computed(() => {
   return `Showing ${from}–${from + d.items.length - 1} of ${d.total}`
 })
 
-// TODO: complete handlers
 function onCreate() {
   router.push({ name: 'admin-part-new' })
 }
 function onEdit(id: number) {
   router.push({ name: 'admin-part', params: { id }})
 }
-function onDelete(_id: number) {}
+async function onDelete(id: number) {
+  if (!confirm('Delete this part?')) return
+  const snapshot = data.value;
+  if (!snapshot) return;
+
+  const lastOnPage = snapshot.items.length === 1 && page.value > 1
+  deletingId.value = id;
+  deletingError.value = null;
+  data.value = { ...snapshot, items: snapshot.items.filter(p => p.id !== id), total: snapshot.total - 1 }
+  try {
+    await deleteAdminPart(id);
+  } catch (e) {
+    if ((e as ApiError).status !== 404) {
+      data.value = snapshot;
+      deletingError.value = (e as ApiError).message;
+      deletingId.value = null;
+      return;
+    }
+
+  }
+  if (lastOnPage) 
+    router.replace({ name: 'admin-parts', query: { page: 1, limit: limit.value } })
+  else load()
+
+  deletingId.value = null
+}
+
+watch(deletingId, () => console.log('deletingId', deletingId.value))
 </script>
 
 <template>
@@ -85,7 +115,8 @@ function onDelete(_id: number) {}
             <td>{{ part.price === null ? '—' : `${part.price} €` }}</td>
             <td class="actions">
               <button class="btn" type="button" @click="onEdit(part.id)">Edit</button>
-              <button class="btn" type="button" @click="onDelete(part.id)">Delete</button>
+              <button class="btn" type="button" :disabled="deletingId !== null"
+                @click="onDelete(part.id)">Delete</button>
             </td>
           </tr>
         </tbody>

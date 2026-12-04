@@ -29,3 +29,11 @@ export function createAdminPart(body: AdminPartUpdate): Promise<AdminPart> {
     handleUnauthorized: false,
   });
 }
+
+export function deleteAdminPart(id: number): Promise<void> {
+  return apiCall<any>(`/admin/parts/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+    handleUnauthorized: false,
+  });
+}
