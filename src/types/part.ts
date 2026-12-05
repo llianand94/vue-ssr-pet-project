@@ -21,6 +21,7 @@ export interface AdminPartUpdate {
   description: string
   price: number | null
   categoryId: number
+  partNumbers?: string[]
   vehicleIds: number[]
 }
 

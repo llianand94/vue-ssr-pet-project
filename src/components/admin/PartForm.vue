@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
-import { toPayload } from '@/config/adminPart'
+import { normalizeNumber, toPayload } from '@/config/adminPart'
 import { useCategoriesStore } from '@/stores/categories'
 import FitmentEditor from '@/components/admin/FitmentEditor.vue'
 
@@ -40,6 +40,28 @@ watch(
 
 const dirty = computed(() => JSON.stringify(toPayload(form.value)) !== baseline.value)
 const canSave = computed(() => dirty.value && !props.saving && form.value.categoryId > 0)
+
+// part numbers: add one at a time, duplicates are judged the way the API does
+const newNumber = ref('')
+const numberError = ref<string | null>(null)
+
+function addNumber() {
+  const value = newNumber.value.trim()
+  if (!value) return
+  const key = normalizeNumber(value)
+  if (!key) {
+    numberError.value = 'A part number needs letters or digits'
+  } else if (form.value.partNumbers.some((n) => normalizeNumber(n) === key)) {
+    numberError.value = 'This number is already in the list'
+  } else {
+    form.value.partNumbers.push(value)
+    newNumber.value = ''
+    numberError.value = null
+  }
+}
+function removeNumber(index: number) {
+  form.value.partNumbers.splice(index, 1)
+}
 
 function onSubmit() {
   if (canSave.value) emit('submit', toPayload(form.value))
@@ -86,9 +108,31 @@ function onSubmit() {
     <section class="card section">
       <h2>Part numbers</h2>
       <ul v-if="form.partNumbers.length" class="chips">
-        <li v-for="n in form.partNumbers" :key="n" class="chip">{{ n }}</li>
+        <li v-for="(n, i) in form.partNumbers" :key="n" class="chip number">
+          {{ n }}
+          <button class="remove" type="button" :aria-label="`Remove ${n}`" @click="removeNumber(i)">
+            ×
+          </button>
+        </li>
       </ul>
       <p v-else class="muted">No part numbers yet</p>
+
+      <div class="field">
+        <label for="new-number">Add a part number</label>
+        <div class="add">
+          <input
+            id="new-number"
+            v-model="newNumber"
+            maxlength="191"
+            @keydown.enter.prevent="addNumber"
+          />
+          <button class="btn" type="button" :disabled="!newNumber.trim()" @click="addNumber">
+            Add
+          </button>
+        </div>
+        <small v-if="numberError" class="hint error" role="alert">{{ numberError }}</small>
+        <small v-else class="hint">The first number is the main one shown in the list</small>
+      </div>
     </section>
 
     <section class="card section">
@@ -166,6 +210,36 @@ function onSubmit() {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.remove {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: #c0392b;
+}
+
+.add {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.add input {
+  flex: 1;
+  min-width: 0;
 }
 
 /* stays at the bottom of the screen while the form is long */

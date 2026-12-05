@@ -14,6 +14,9 @@ export const emptyPart = (): AdminPart => ({
   vehicles: [],
 });
 
+// same rule as the API: "0 986-494 105" and "0986494105" are one number
+export const normalizeNumber = (s: string) => s.toUpperCase().replace(/[\s\-/.]/g, "");
+
 // what the API gets; also what "changed" is measured on, so both always agree
 export function toPayload(f: AdminPart): AdminPartUpdate {
   return {
@@ -24,6 +27,8 @@ export function toPayload(f: AdminPart): AdminPartUpdate {
     // an emptied number input gives '', which means "price on request"
     price: (f.price as unknown) === "" || f.price === null ? null : Number(f.price),
     categoryId: f.categoryId,
+    // always the whole set: [] clears the numbers, so never send it unless the form really holds none
+    partNumbers: f.partNumbers.map((n) => n.trim()),
     vehicleIds: (f.vehicles ?? []).map((v) => v.id).sort((a, b) => a - b),
   };
 }
