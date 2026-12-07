@@ -1,7 +1,15 @@
+import type { PartsPage } from "@/types/catalog";
 import type { AdminPart, AdminPartUpdate } from "@/types/part";
 import { apiCall, ApiError } from "./http";
 
 // admin requests carry the session cookie; public ones do not
+
+// the whole list, or a search over name, brand, slug and part numbers when q is given.
+// The part number of an item is the one that matched. A 401 sends the admin to the login page
+export function getAdminParts(params: { q?: string; page?: number; limit?: number }): Promise<PartsPage> {
+  return apiCall<PartsPage>("/admin/parts", { query: params, credentials: "include" });
+}
+
 export async function getAdminPart(id: number): Promise<AdminPart | null> {
   try {
     return await apiCall<AdminPart>(`/admin/parts/${id}`, { credentials: "include" });

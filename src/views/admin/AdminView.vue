@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { getParts } from '@/api/parts'
+import { getAdminParts } from '@/api/admin'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
@@ -9,7 +9,7 @@ const partsTotal = ref<number | null>(null)
 // admin is client-only, so loading on mount is enough; a failure just shows a dash
 onMounted(async () => {
   try {
-    partsTotal.value = (await getParts({ page: 1 })).total // TODO enable admin api call then
+    partsTotal.value = (await getAdminParts({ page: 1 })).total
   } catch (e) {
     console.error(e)
   }
