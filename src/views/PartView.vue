@@ -24,10 +24,13 @@ const part = computed(() => store.partBySlug(slug.value))
 const { items: categories } = storeToRefs(useCategoriesStore())
 const category = computed(() => categories.value.find((c) => c.slug === part.value?.categorySlug))
 
+// the first part number; '' when the part has none (then no brackets in the title, no mpn)
+const mpn = computed(() => part.value?.partNumber ?? '')
+
 useSeoMeta({
   title: () =>
     part.value
-      ? `${part.value.name}, ${part.value.brand} (${part.value.partNumber})`
+      ? `${part.value.name}, ${part.value.brand}${mpn.value ? ` (${mpn.value})` : ''}`
       : store.error
         ? 'Temporarily unavailable'
         : 'Part not found',
@@ -53,7 +56,8 @@ const jsonLd = computed(() => {
     '@type': 'Product',
     name: p.name,
     description: p.description,
-    mpn: p.partNumber,
+    // no numbers: the field is left out instead of an empty "mpn"
+    ...(mpn.value ? { mpn: mpn.value } : {}),
     brand: { '@type': 'Brand', name: p.brand },
     url: canonical.value,
     // price null means "on request": no offer is published
@@ -95,23 +99,22 @@ watch(slug, (value) => store.fetchPart(value))
 <template>
   <section class="page">
     <Breadcrumbs :items="crumbs">
-      <RouterLink
-        v-if="part && !store.loading && !store.error"
-        :to="category ? `/catalog/${category.slug}` : '/catalog'"
-        class="back"
-      >
+      <RouterLink v-if="part && !store.loading && !store.error"
+        :to="category ? `/catalog/${category.slug}` : '/catalog'" class="back">
         ← {{ category ? category.name : 'Catalog' }}
       </RouterLink>
     </Breadcrumbs>
     <p v-if="store.loading" class="status">Loading…</p>
-    <p v-else-if="store.error" class="status">{{ UNAVAILABLE_TEXT }}<button type="button" class="btn" @click="store.fetchPart(slug)">Try again</button></p>
+    <p v-else-if="store.error" class="status">{{ UNAVAILABLE_TEXT }}<button type="button" class="btn"
+        @click="store.fetchPart(slug)">Try again</button></p>
     <template v-else-if="part">
       <article class="card product">
         <div class="main">
           <p class="muted brand">{{ part.brand }}</p>
           <h1>{{ part.name }}</h1>
-          <p class="chips">
-            <span class="chip">Part no. {{ part.partNumber }}</span>
+          <p v-if="part.partNumbers.length" class="chips">
+            <span class="muted">Part no.</span>
+            <span v-for="n in part.partNumbers" :key="n" class="chip">{{ n }}</span>
           </p>
           <p>{{ part.description }}</p>
         </div>
@@ -122,12 +125,8 @@ watch(slug, (value) => store.fetchPart(value))
         </aside>
       </article>
     </template>
-    <NotFound
-      v-else
-      title="Part not found"
-      text="This part does not exist or is no longer in the catalog."
-      :path="route.path"
-    />
+    <NotFound v-else title="Part not found" text="This part does not exist or is no longer in the catalog."
+      :path="route.path" />
   </section>
 </template>
 
@@ -167,6 +166,15 @@ watch(slug, (value) => store.fetchPart(value))
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-size: 0.8rem;
+}
+
+/* a number is never split across lines; chips wrap as whole pills, side by side */
+.chips {
+  margin: 0;
+}
+
+.chip {
+  white-space: nowrap;
 }
 
 .buy {

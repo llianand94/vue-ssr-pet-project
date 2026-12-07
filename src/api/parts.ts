@@ -1,5 +1,5 @@
 import type { Category, PartsPage } from "@/types/catalog";
-import type { Part } from "@/types/part";
+import type { Part, PartDetail } from "@/types/part";
 import { normalizeLimit } from "@/config/catalog";
 import type { VehicleFilter } from "@/types/vehicle";
 import { apiCall, ApiError } from "./http";
@@ -13,9 +13,9 @@ export async function getAllPartSlugs(): Promise<string[]> {
   return apiCall<string[]>('/parts/slugs');
 }
 
-export async function getPart(slug: string): Promise<Part | null> {
+export async function getPart(slug: string): Promise<PartDetail | null> {
   try {
-    return await apiCall<Part>(`/parts/${encodeURIComponent(slug)}`);
+    return await apiCall<PartDetail>(`/parts/${encodeURIComponent(slug)}`);
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) return null;
     throw e;

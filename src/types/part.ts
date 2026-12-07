@@ -12,6 +12,9 @@ export interface Part {
   price: number | null
   categorySlug: string
 }
+export interface PartDetail extends Part {
+  partNumbers: string[]
+}
 
 // body of PATCH /admin/parts/:id; fitment is sent as ids
 export interface AdminPartUpdate {

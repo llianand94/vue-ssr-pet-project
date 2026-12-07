@@ -1,12 +1,12 @@
 import { defineStore } from 'pinia'
 import { getPart } from '@/api/parts'
-import type { Part } from '@/types/part'
+import type { PartDetail } from '@/types/part'
 import { createAsyncState } from './request'
 
 export const usePartStore = defineStore('partStore', {
   state: () => ({
     // cache of loaded parts; serialized into window.__PINIA__ on the server
-    parts: [] as Part[],
+    parts: [] as PartDetail[],
     ...createAsyncState(),
   }),
   getters: {
