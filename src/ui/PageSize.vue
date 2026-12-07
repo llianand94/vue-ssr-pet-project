@@ -6,6 +6,8 @@ const props = defineProps<{
   extra?: Record<string, string>
 }>()
 
+const emit = defineEmits<{ select: [size: number] }>()
+
 // changing the size goes back to page 1
 const link = (size: number) => ({ query: listQuery(1, size, props.extra) })
 </script>
@@ -19,6 +21,7 @@ const link = (size: number) => ({ query: listQuery(1, size, props.extra) })
       :to="link(size)"
       class="chip"
       :class="{ active: size === pageSize }"
+      @click="emit('select', size)"
     >
       {{ size }}
     </RouterLink>

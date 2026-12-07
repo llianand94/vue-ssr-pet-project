@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { getParts } from '@/api/parts'
 import { useListQuery } from '@/hooks/useListQuery'
+import { useListPrefs } from '@/stores/listPrefs'
 import Pagination from '@/ui/Pagination.vue'
 import PageSize from '@/ui/PageSize.vue'
 import type { PartsPage } from '@/types/catalog'
@@ -11,7 +12,8 @@ import { deleteAdminPart } from '@/api/admin'
 
 // admin is client-only (no SSR), so a plain watch is enough: no onServerPrefetch
 const router = useRouter()
-const { page, limit } = useListQuery()
+const { page, limit } = useListQuery({ remember: true })
+const listPrefs = useListPrefs()
 
 const data = ref<PartsPage | null>(null)
 const loading = ref(false)
@@ -76,7 +78,6 @@ async function onDelete(id: number) {
   deletingId.value = null
 }
 
-watch(deletingId, () => console.log('deletingId', deletingId.value))
 </script>
 
 <template>
@@ -122,7 +123,7 @@ watch(deletingId, () => console.log('deletingId', deletingId.value))
         </tbody>
       </table>
       <div class="footer">
-        <PageSize :page-size="data.pageSize" />
+        <PageSize :page-size="data.pageSize" @select="listPrefs.setLimit" />
         <Pagination :page="page" :total="data.total" :page-size="data.pageSize" />
       </div>
     </template>
