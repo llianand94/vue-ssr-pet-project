@@ -3,7 +3,10 @@ import type { Part } from '@/types/part'
 import { UNAVAILABLE_TEXT } from '@/config/messages'
 import PageSize from '@/ui/PageSize.vue'
 import Pagination from '@/ui/Pagination.vue'
+import { useRoute } from 'vue-router'
 
+// the list address (with page, size, filters) is passed to the part page as ?from=
+const route = useRoute()
 withDefaults(
   defineProps<{
     items: Part[]
@@ -28,7 +31,7 @@ const emit = defineEmits<{ retry: [] }>()
     <p class="muted">{{ total }} {{ total === 1 ? 'part' : 'parts' }}</p>
     <ul class="parts">
       <li v-for="part in items" :key="part.id">
-        <RouterLink :to="`/part/${part.slug}`" class="part">
+        <RouterLink :to="{ path: `/part/${part.slug}`, query: { from: route.fullPath } }" class="part">
           <span class="info">
             <span class="name">{{ part.name }}</span>
             <span class="muted">{{ part.brand }} · {{ part.partNumber }}</span>

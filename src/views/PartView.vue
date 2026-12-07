@@ -19,10 +19,19 @@ const ssrContext = import.meta.env.SSR
   ? useSSRContext<SsrContext>()
   : undefined
 
+const backTo = computed(() => {
+  const raw = route.query.from
+  return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : null
+})
 const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
 const { items: categories } = storeToRefs(useCategoriesStore())
 const category = computed(() => categories.value.find((c) => c.slug === part.value?.categorySlug))
+
+const backLabel = computed(() => {
+  const fromList = backTo.value?.startsWith('/search') || backTo.value?.startsWith('/vehicle')
+  return fromList ? 'Back to results' : (category.value?.name ?? 'Catalog')
+})
 
 // the first part number; '' when the part has none (then no brackets in the title, no mpn)
 const mpn = computed(() => part.value?.partNumber ?? '')
@@ -100,8 +109,8 @@ watch(slug, (value) => store.fetchPart(value))
   <section class="page">
     <Breadcrumbs :items="crumbs">
       <RouterLink v-if="part && !store.loading && !store.error"
-        :to="category ? `/catalog/${category.slug}` : '/catalog'" class="back">
-        ← {{ category ? category.name : 'Catalog' }}
+        :to="backTo ?? (category ? `/catalog/${category.slug}` : '/catalog')" class="back">
+        ← {{ backLabel }}
       </RouterLink>
     </Breadcrumbs>
     <p v-if="store.loading" class="status">Loading…</p>
