@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import AdminAppHeader from '@/views/admin/AdminAppHeader.vue';
+import AdminAppHeader from '@/views/admin/AdminAppHeader.vue'
+import ConfirmDialog from '@/components/admin/ConfirmDialog.vue'
 
 </script>
 
@@ -8,4 +9,5 @@ import AdminAppHeader from '@/views/admin/AdminAppHeader.vue';
   <main>
     <RouterView />
   </main>
+  <ConfirmDialog />
 </template>

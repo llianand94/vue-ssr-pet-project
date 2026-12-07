@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
 import { toPayload } from '@/config/adminPart'
 import { normalizeNumber } from '@/utils/partNumber'
+import { useConfirm } from '@/hooks/useConfirm'
 import { slugify } from '@/utils/slug'
 import { useCategoriesStore } from '@/stores/categories'
 import FitmentEditor from '@/components/admin/FitmentEditor.vue'
@@ -77,9 +78,15 @@ function removeNumber(index: number) {
 }
 
 // unsaved edits: ask before leaving through a router link ...
-onBeforeRouteLeave(() => {
+const confirm = useConfirm()
+onBeforeRouteLeave(async () => {
   if (!dirty.value) return true
-  return window.confirm('You have unsaved changes. Leave this page?')
+  return confirm({
+    title: 'Leave this page?',
+    text: 'You have unsaved changes. They will be lost.',
+    confirmLabel: 'Leave',
+    danger: true,
+  })
 })
 // ... and before the tab closes, reloads or follows a plain <a href>
 function warnBeforeUnload(e: BeforeUnloadEvent) {

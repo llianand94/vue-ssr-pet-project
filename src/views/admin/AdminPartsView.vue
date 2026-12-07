@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { getParts } from '@/api/parts'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useListPrefs } from '@/stores/listPrefs'
+import { useConfirm } from '@/hooks/useConfirm'
 import Pagination from '@/ui/Pagination.vue'
 import PageSize from '@/ui/PageSize.vue'
 import type { PartsPage } from '@/types/catalog'
@@ -14,6 +15,7 @@ import { deleteAdminPart } from '@/api/admin'
 const router = useRouter()
 const { page, limit } = useListQuery({ remember: true })
 const listPrefs = useListPrefs()
+const confirm = useConfirm()
 
 const data = ref<PartsPage | null>(null)
 const loading = ref(false)
@@ -52,7 +54,14 @@ function onEdit(id: number) {
   router.push({ name: 'admin-part', params: { id }})
 }
 async function onDelete(id: number) {
-  if (!confirm('Delete this part?')) return
+  const name = data.value?.items.find((p) => p.id === id)?.name
+  const ok = await confirm({
+    title: 'Delete this part?',
+    text: name ? `“${name}” will be removed from the catalog.` : undefined,
+    confirmLabel: 'Delete',
+    danger: true,
+  })
+  if (!ok) return
   const snapshot = data.value;
   if (!snapshot) return;
 
