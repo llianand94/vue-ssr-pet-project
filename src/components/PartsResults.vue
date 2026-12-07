@@ -3,6 +3,7 @@ import type { Part } from '@/types/part'
 import { UNAVAILABLE_TEXT } from '@/config/messages'
 import PageSize from '@/ui/PageSize.vue'
 import Pagination from '@/ui/Pagination.vue'
+import Highlight from '@/ui/Highlight.vue'
 import { useRoute } from 'vue-router'
 
 // the list address (with page, size, filters) is passed to the part page as ?from=
@@ -17,6 +18,8 @@ withDefaults(
     error: boolean
     extra?: Record<string, string>
     emptyText?: string
+    // the search query: its match is marked in the name and the part number
+    highlight?: string
   }>(),
   { emptyText: 'No parts found' },
 )
@@ -33,8 +36,10 @@ const emit = defineEmits<{ retry: [] }>()
       <li v-for="part in items" :key="part.id">
         <RouterLink :to="{ path: `/part/${part.slug}`, query: { from: route.fullPath } }" class="part">
           <span class="info">
-            <span class="name">{{ part.name }}</span>
-            <span class="muted">{{ part.brand }} · {{ part.partNumber }}</span>
+            <span class="name"><Highlight :text="part.name" :query="highlight" /></span>
+            <span class="muted">
+              {{ part.brand }} · <Highlight :text="part.partNumber" :query="highlight" number />
+            </span>
           </span>
           <span class="price" :class="{ muted: part.price === null }">
             {{ part.price === null ? 'Price on request' : `${part.price} €` }}
