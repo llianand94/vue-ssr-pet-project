@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
-import { normalizeNumber, toPayload } from '@/config/adminPart'
+import { normalizeNumber, slugify, toPayload } from '@/config/adminPart'
 import { useCategoriesStore } from '@/stores/categories'
 import FitmentEditor from '@/components/admin/FitmentEditor.vue'
 
@@ -35,6 +35,16 @@ watch(
   (p) => {
     form.value = clone(p)
     baseline.value = JSON.stringify(toPayload(p))
+  },
+)
+
+// a new part: the slug follows the name and brand until the user types their own
+const isNew = computed(() => props.part.id === 0)
+const slugEdited = ref(false)
+watch(
+  () => [form.value.name, form.value.brand],
+  ([name, brand]) => {
+    if (isNew.value && !slugEdited.value) form.value.slug = slugify(`${name} ${brand}`)
   },
 )
 
@@ -76,8 +86,15 @@ function onSubmit() {
         <label class="field">Name <input v-model="form.name" required /></label>
         <label class="field">Brand <input v-model="form.brand" required /></label>
         <label class="field span">Slug
-          <input v-model="form.slug" required />
-          <small class="hint">Used in the part's address: /part/{{ form.slug || 'slug' }}</small>
+          <input
+            v-model="form.slug"
+            required
+            @input="slugEdited = ($event.target as HTMLInputElement).value !== ''"
+          />
+          <small class="hint">
+            Used in the part's address: /part/{{ form.slug || 'slug' }}
+            <template v-if="isNew && !slugEdited">· filled from the name until you edit it</template>
+          </small>
         </label>
         <label class="field span">Description
           <textarea v-model="form.description" rows="3" />
