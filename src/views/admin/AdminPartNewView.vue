@@ -11,6 +11,7 @@ const router = useRouter()
 // created once: a new object on every render would reset the form
 const blank = emptyPart()
 
+const partForm = ref<InstanceType<typeof PartForm> | null>(null)
 const saving = ref(false)
 const error = ref<string | null>(null)
 const sessionExpired = ref(false)
@@ -21,8 +22,9 @@ async function onCreate(payload: AdminPartUpdate) {
   sessionExpired.value = false
   try {
     const created = await createAdminPart(payload)
-    console.log(created)
-    // await router.replace({ name: 'admin-part', params: { id: created.id } })
+    // saved: leaving this page must not ask about "unsaved changes"
+    partForm.value?.markClean()
+    await router.replace({ name: 'admin-part', params: { id: created.id } })
   } catch (e) {
     // stay on the page: a redirect would throw what was typed away
     if (e instanceof ApiError && e.status === 401) {
@@ -49,6 +51,7 @@ async function onCreate(payload: AdminPartUpdate) {
     </header>
 
     <PartForm
+      ref="partForm"
       :part="blank"
       :saving="saving"
       :error="error"

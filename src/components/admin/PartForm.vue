@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
 import { normalizeNumber, slugify, toPayload } from '@/config/adminPart'
@@ -72,6 +73,25 @@ function addNumber() {
 function removeNumber(index: number) {
   form.value.partNumbers.splice(index, 1)
 }
+
+// unsaved edits: ask before leaving through a router link ...
+onBeforeRouteLeave(() => {
+  if (!dirty.value) return true
+  return window.confirm('You have unsaved changes. Leave this page?')
+})
+// ... and before the tab closes, reloads or follows a plain <a href>
+function warnBeforeUnload(e: BeforeUnloadEvent) {
+  if (dirty.value) e.preventDefault()
+}
+onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnload))
+
+// the page calls it after the part is created, right before it moves to the edit page:
+// what was typed is saved now, so leaving must not ask
+function markClean() {
+  baseline.value = JSON.stringify(toPayload(form.value))
+}
+defineExpose({ markClean })
 
 function onSubmit() {
   if (canSave.value) emit('submit', toPayload(form.value))
