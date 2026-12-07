@@ -74,8 +74,9 @@ watch(q, (value) => {
 })
 onBeforeUnmount(() => clearTimeout(timer))
 
-const slugMatches = (slug: string) =>
-  !!q.value && slug.toLowerCase().includes(q.value.toLowerCase())
+// the API turns spaces into dashes for the slug: "brake pads" finds brake-pads-bosch
+const slugQuery = computed(() => q.value.toLowerCase().replace(/\s+/g, '-'))
+const slugMatches = (slug: string) => !!q.value && slug.toLowerCase().includes(slugQuery.value)
 
 // "Showing 3–4 of 17", with the search: "… for “oil”"
 const range = computed(() => {
@@ -186,7 +187,7 @@ async function onDelete(id: number) {
               <Highlight :text="part.name" :query="q" />
               <!-- shown only when the search found the part by its slug -->
               <small v-if="slugMatches(part.slug)" class="slug muted">
-                <Highlight :text="part.slug" :query="q" />
+                <Highlight :text="part.slug" :query="slugQuery" />
               </small>
             </td>
             <td><Highlight :text="part.brand" :query="q" /></td>

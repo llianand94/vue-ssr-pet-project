@@ -38,7 +38,7 @@ const emit = defineEmits<{ retry: [] }>()
           <span class="info">
             <span class="name"><Highlight :text="part.name" :query="highlight" /></span>
             <span class="muted">
-              {{ part.brand }} · <Highlight :text="part.partNumber" :query="highlight" number />
+              <Highlight :text="part.brand" :query="highlight" /> · <Highlight :text="part.partNumber" :query="highlight" number />
             </span>
           </span>
           <span class="price" :class="{ muted: part.price === null }">
