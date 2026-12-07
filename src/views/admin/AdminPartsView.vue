@@ -177,7 +177,7 @@ async function onDelete(id: number) {
             <th>Part number</th>
             <th>Category</th>
             <th>Price</th>
-            <th aria-label="Actions"></th>
+            <th class="actions-cell" aria-label="Actions"></th>
           </tr>
         </thead>
         <tbody>
@@ -193,16 +193,18 @@ async function onDelete(id: number) {
             <td><Highlight :text="part.partNumber" :query="q" number /></td>
             <td>{{ part.categorySlug }}</td>
             <td>{{ part.price === null ? '—' : `${part.price} €` }}</td>
-            <td class="actions">
-              <button class="btn" type="button" @click="onEdit(part.id)">Edit</button>
-              <button
-                class="btn"
-                type="button"
-                :disabled="deletingId !== null"
-                @click="onDelete(part.id)"
-              >
-                Delete
-              </button>
+            <td class="actions-cell">
+              <div class="actions">
+                <button class="btn" type="button" @click="onEdit(part.id)">Edit</button>
+                <button
+                  class="btn"
+                  type="button"
+                  :disabled="deletingId !== null"
+                  @click="onDelete(part.id)"
+                >
+                  Delete
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -248,7 +250,6 @@ async function onDelete(id: number) {
   border-collapse: collapse;
 }
 
-/* the old rows stay while the new ones load: dimmed, so the table does not jump */
 .slug {
   display: block;
 }
@@ -272,9 +273,18 @@ async function onDelete(id: number) {
   gap: var(--space-sm) var(--space-md);
 }
 
+.actions-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   gap: var(--space-sm);
   justify-content: flex-end;
+}
+
+.actions .btn {
+  padding: 6px 14px;
 }
 </style>
