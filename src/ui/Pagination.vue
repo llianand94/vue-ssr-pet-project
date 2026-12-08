@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { listQuery } from '@/config/catalog'
+import { listQuery } from '@/utils/listQuery'
 
 const props = defineProps<{
   page: number

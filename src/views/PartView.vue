@@ -4,7 +4,7 @@ import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
 import Breadcrumbs from '@/ui/Breadcrumbs.vue';
 import NotFound from '@/components/NotFound.vue';
-import { breadcrumbJsonLd, type Crumb } from '@/config/breadcrumbs';
+import { breadcrumbJsonLd, type Crumb } from '@/utils/breadcrumbs';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
@@ -140,22 +140,6 @@ watch(slug, (value) => store.fetchPart(value))
 </template>
 
 <style scoped>
-.back {
-  padding: 8px 18px;
-  border: 1px solid var(--color-border-hover);
-  border-radius: 8px;
-  color: var(--color-heading);
-  font-size: 1.05rem;
-  font-weight: 600;
-  background: var(--color-background-soft);
-}
-
-@media (hover: hover) {
-  .back:hover {
-    border-color: hsla(160, 100%, 30%, 1);
-    background: hsla(160, 100%, 37%, 0.12);
-  }
-}
 
 .product {
   display: flex;

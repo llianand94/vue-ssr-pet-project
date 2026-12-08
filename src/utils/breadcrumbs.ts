@@ -1,4 +1,4 @@
-import { absoluteUrl } from "./site";
+import { absoluteUrl } from "@/config/site";
 
 export interface Crumb {
   name: string;

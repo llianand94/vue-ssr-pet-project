@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { PAGE_SIZES, listQuery } from '@/config/catalog'
+import { PAGE_SIZES } from '@/config/catalog'
+import { listQuery } from '@/utils/listQuery'
 
 const props = defineProps<{
   pageSize: number

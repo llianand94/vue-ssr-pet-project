@@ -1,6 +1,6 @@
 import type { Category, PartsPage } from "@/types/catalog";
 import type { Part, PartDetail } from "@/types/part";
-import { normalizeLimit } from "@/config/catalog";
+import { normalizeLimit } from "@/utils/listQuery";
 import type { VehicleFilter } from "@/types/vehicle";
 import { apiCall, ApiError } from "./http";
 

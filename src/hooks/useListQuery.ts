@@ -1,6 +1,6 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { normalizeLimit } from '@/config/catalog'
+import { normalizeLimit } from '@/utils/listQuery'
 import { useListPrefs } from '@/stores/listPrefs'
 
 // page and page size from the URL, normalized.

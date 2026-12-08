@@ -1,4 +1,5 @@
-import { DEFAULT_PAGE_SIZE, normalizeLimit } from "@/config/catalog";
+import { DEFAULT_PAGE_SIZE } from "@/config/catalog";
+import { normalizeLimit } from "@/utils/listQuery";
 import { defineStore } from "pinia";
 
 const KEY = "admin:page-size";

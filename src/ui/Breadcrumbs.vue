@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Crumb } from '@/config/breadcrumbs'
+import type { Crumb } from '@/utils/breadcrumbs'
 
 // the last item is the current page: shown as text, not a link
 defineProps<{ items: Crumb[] }>()

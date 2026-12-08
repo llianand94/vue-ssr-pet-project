@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { createAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
-import { emptyPart } from '@/config/adminPart'
+import { emptyPart } from '@/utils/adminPart'
 import type { AdminPartUpdate } from '@/types/part'
 import PartForm from '@/components/admin/PartForm.vue'
 
@@ -77,21 +77,7 @@ async function onCreate(payload: AdminPartUpdate) {
   margin: 0;
 }
 
-.back {
+.head .back {
   align-self: flex-start;
-  padding: 8px 18px;
-  border: 1px solid var(--color-border-hover);
-  border-radius: 8px;
-  color: var(--color-heading);
-  font-size: 1.05rem;
-  font-weight: 600;
-  background: var(--color-background-soft);
-}
-
-@media (hover: hover) {
-  .back:hover {
-    border-color: hsla(160, 100%, 30%, 1);
-    background: hsla(160, 100%, 37%, 0.12);
-  }
 }
 </style>

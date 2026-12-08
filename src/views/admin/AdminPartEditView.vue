@@ -88,7 +88,6 @@ async function onSave(payload: AdminPartUpdate) {
 </template>
 
 <style scoped>
-/* same look as the "back" button on the public part page */
 /* back button and title share a line; the title wraps below on a narrow screen */
 .head {
   display: flex;
@@ -101,22 +100,5 @@ async function onSave(payload: AdminPartUpdate) {
   flex: 1 1 240px;
   min-width: 0;
   margin: 0;
-}
-
-.back {
-  padding: 8px 18px;
-  border: 1px solid var(--color-border-hover);
-  border-radius: 8px;
-  color: var(--color-heading);
-  font-size: 1.05rem;
-  font-weight: 600;
-  background: var(--color-background-soft);
-}
-
-@media (hover: hover) {
-  .back:hover {
-    border-color: hsla(160, 100%, 30%, 1);
-    background: hsla(160, 100%, 37%, 0.12);
-  }
 }
 </style>
