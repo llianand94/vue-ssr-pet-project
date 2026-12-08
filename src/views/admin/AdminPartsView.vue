@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { deleteAdminPart, getAdminParts } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import { listQuery } from '@/utils/listQuery'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useListQuery } from '@/hooks/useListQuery'
+import { useCategoriesStore } from '@/stores/categories'
 import { useListPrefs } from '@/stores/listPrefs'
 import type { PartsPage } from '@/types/catalog'
 import Highlight from '@/ui/Highlight.vue'
@@ -19,10 +21,37 @@ const { page, limit } = useListQuery({ remember: true })
 const listPrefs = useListPrefs()
 const confirm = useConfirm()
 
-// the applied search lives in the URL (?q=): reload, back and a shared link keep it
+// the applied search and category filter live in the URL (?q=, ?category=):
+// reload, back and a shared link keep them
 const q = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
+const category = computed(() =>
+  typeof route.query.category === 'string' ? route.query.category : '',
+)
+const hasFilter = computed(() => !!q.value || !!category.value)
+
+const categoriesStore = useCategoriesStore()
+const { items: categories } = storeToRefs(categoriesStore)
+onMounted(() => categoriesStore.load())
+const categoryName = computed(() => categories.value.find((c) => c.slug === category.value)?.name)
+
 // what paging links must carry along
-const extra = computed(() => (q.value ? { q: q.value } : undefined))
+const extra = computed(() => {
+  const params: Record<string, string> = {}
+  if (q.value) params.q = q.value
+  if (category.value) params.category = category.value
+  return Object.keys(params).length ? params : undefined
+})
+
+// any change of a filter goes back to page 1; replace, not push: typing and picking
+// would otherwise add a history entry each
+function filterTo(next: { q: string; category: string }) {
+  router.replace({
+    query: listQuery(1, limit.value, {
+      ...(next.q && { q: next.q }),
+      ...(next.category && { category: next.category }),
+    }),
+  })
+}
 
 const data = ref<PartsPage | null>(null)
 const loading = ref(false)
@@ -37,7 +66,12 @@ async function load() {
   loading.value = true
   error.value = null
   try {
-    const result = await getAdminParts({ q: q.value, page: page.value, limit: limit.value })
+    const result = await getAdminParts({
+      q: q.value,
+      category: category.value,
+      page: page.value,
+      limit: limit.value,
+    })
     if (mine === lastRequest) data.value = result
   } catch (e) {
     if (mine === lastRequest) error.value = (e as Error).message
@@ -46,8 +80,8 @@ async function load() {
   }
 }
 
-// reload when ?q=, ?page= or ?limit= changes; immediate = first load on mount
-watch([q, page, limit], load, { immediate: true })
+// reload when a filter, ?page= or ?limit= changes; immediate = first load on mount
+watch([q, category, page, limit], load, { immediate: true })
 
 // the input: typing applies after a pause, Enter at once, Esc clears
 const search = ref(q.value)
@@ -57,9 +91,18 @@ function applySearch() {
   clearTimeout(timer)
   const value = search.value.trim()
   if (value === q.value) return
-  // replace, not push: every pause in typing would otherwise add a history entry
-  router.replace({ query: listQuery(1, limit.value, value ? { q: value } : {}) })
+  filterTo({ q: value, category: category.value })
 }
+function onCategory(slug: string) {
+  filterTo({ q: q.value, category: slug })
+}
+// the empty-result button: drops the search and the category together
+function clearFilters() {
+  clearTimeout(timer)
+  search.value = ''
+  filterTo({ q: '', category: '' })
+}
+// Esc in the input: only the text
 function clearSearch() {
   search.value = ''
   applySearch()
@@ -84,7 +127,8 @@ const range = computed(() => {
   if (!d?.items.length) return ''
   const from = (d.page - 1) * d.pageSize + 1
   const forQuery = q.value ? ` for “${q.value}”` : ''
-  return `Showing ${from}–${from + d.items.length - 1} of ${d.total}${forQuery}`
+  const inCategory = categoryName.value ? ` in ${categoryName.value}` : ''
+  return `Showing ${from}–${from + d.items.length - 1} of ${d.total}${forQuery}${inCategory}`
 })
 
 function onCreate() {
@@ -154,6 +198,14 @@ async function onDelete(id: number) {
       <button v-if="search" class="btn clear" type="button" aria-label="Clear search" @click="clearSearch">
         ✕
       </button>
+      <select
+        :value="category"
+        aria-label="Category"
+        @change="onCategory(($event.target as HTMLSelectElement).value)"
+      >
+        <option value="">All categories</option>
+        <option v-for="c in categories" :key="c.id" :value="c.slug">{{ c.name }}</option>
+      </select>
     </form>
 
     <p v-if="deletingError" class="error" role="alert">{{ deletingError }}</p>
@@ -164,8 +216,12 @@ async function onDelete(id: number) {
       <button class="btn" type="button" @click="load">Try again</button>
     </p>
     <p v-else-if="!data?.items.length" class="status">
-      {{ q ? `Nothing found for “${q}”` : 'No parts yet' }}
-      <button v-if="q" class="btn" type="button" @click="clearSearch">Clear search</button>
+      {{ hasFilter ? 'Nothing found' : 'No parts yet' }}{{ q ? ` for “${q}”` : '' }}{{
+        categoryName ? ` in ${categoryName}` : ''
+      }}
+      <button v-if="hasFilter" class="btn" type="button" @click="clearFilters">
+        Clear filters
+      </button>
     </p>
 
     <template v-else>
@@ -228,6 +284,15 @@ async function onDelete(id: number) {
 .search {
   display: flex;
   gap: var(--space-sm);
+}
+
+.search select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-hover);
+  border-radius: 8px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background);
 }
 
 .search input {

@@ -6,7 +6,12 @@ import { apiCall, ApiError } from "./http";
 
 // the whole list, or a search over name, brand, slug and part numbers when q is given.
 // The part number of an item is the one that matched. A 401 sends the admin to the login page
-export function getAdminParts(params: { q?: string; page?: number; limit?: number }): Promise<PartsPage> {
+export function getAdminParts(params: {
+  q?: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+}): Promise<PartsPage> {
   return apiCall<PartsPage>("/admin/parts", { query: params, credentials: "include" });
 }
 
