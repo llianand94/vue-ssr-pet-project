@@ -4,11 +4,13 @@ import { UNAVAILABLE_TEXT } from '@/config/messages'
 import PageSize from '@/ui/PageSize.vue'
 import Pagination from '@/ui/Pagination.vue'
 import Highlight from '@/ui/Highlight.vue'
+import LoadingLine from '@/ui/LoadingLine.vue'
+import { useBusy } from '@/hooks/useBusy'
 import { useRoute } from 'vue-router'
 
 // the list address (with page, size, filters) is passed to the part page as ?from=
 const route = useRoute()
-withDefaults(
+const props = withDefaults(
   defineProps<{
     items: Part[]
     total: number
@@ -24,15 +26,28 @@ withDefaults(
   { emptyText: 'No parts found' },
 )
 const emit = defineEmits<{ retry: [] }>()
+// a reload keeps the old list on screen: a progress line and a dimmed list, not an empty page
+const busy = useBusy(() => props.loading)
 </script>
 
 <template>
-  <p v-if="loading" class="status">Loading…</p>
+  <!-- the first load: nothing to keep on screen yet, so rows of the future size are drawn -->
+  <div v-if="loading && !items.length" class="results" aria-busy="true">
+    <LoadingLine busy />
+    <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> Loading…</p>
+    <ul class="parts" aria-hidden="true">
+      <li v-for="n in 4" :key="n" class="part skeleton"></li>
+    </ul>
+  </div>
   <p v-else-if="error" class="status">{{ UNAVAILABLE_TEXT }}<button class="btn" type="button" @click="emit('retry')">Try again</button></p>
   <p v-else-if="!items.length" class="status">{{ emptyText }}</p>
-  <div v-else class="results">
-    <p class="muted">{{ total }} {{ total === 1 ? 'part' : 'parts' }}</p>
-    <ul class="parts">
+  <div v-else class="results" :aria-busy="busy">
+    <LoadingLine :busy="busy" />
+    <p class="muted" role="status">
+      <template v-if="busy"><span class="spinner" aria-hidden="true"></span> Updating…</template>
+      <template v-else>{{ total }} {{ total === 1 ? 'part' : 'parts' }}</template>
+    </p>
+    <ul class="parts" :class="{ stale: busy }">
       <li v-for="part in items" :key="part.id">
         <RouterLink :to="{ path: `/part/${part.slug}`, query: { from: route.fullPath } }" class="part">
           <span class="info">
@@ -98,6 +113,24 @@ const emit = defineEmits<{ retry: [] }>()
 
 .price.muted {
   font-weight: normal;
+}
+
+.skeleton {
+  height: 66px;
+  background: var(--color-background-soft);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }
 
 .footer {

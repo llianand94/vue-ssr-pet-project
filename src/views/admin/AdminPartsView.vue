@@ -12,7 +12,9 @@ import { useListQuery } from '@/hooks/useListQuery'
 import { useCategoriesStore } from '@/stores/categories'
 import { useListPrefs } from '@/stores/listPrefs'
 import type { PartsPage } from '@/types/catalog'
+import { useBusy } from '@/hooks/useBusy'
 import Highlight from '@/ui/Highlight.vue'
+import LoadingLine from '@/ui/LoadingLine.vue'
 import PageSize from '@/ui/PageSize.vue'
 import Pagination from '@/ui/Pagination.vue'
 
@@ -74,14 +76,8 @@ const error = ref<string | null>(null)
 const deletingId = ref<number | null>(null)
 const deletingError = ref<string | null>(null)
 
-const busy = ref(false)
-let busyTimer: ReturnType<typeof setTimeout> | undefined
-watch(loading, (isLoading) => {
-  clearTimeout(busyTimer)
-  if (isLoading) busyTimer = setTimeout(() => (busy.value = true), 150)
-  else busy.value = false
-})
-onBeforeUnmount(() => clearTimeout(busyTimer))
+// the progress line and the dimmed table appear only if the answer takes a moment
+const busy = useBusy(loading)
 
 // a slow answer to an old request must not replace a newer one
 let lastRequest = 0
@@ -242,7 +238,7 @@ async function onDelete(id: number) {
     </form>
 
     <!-- a thin moving line under the search: the list below is being refreshed -->
-    <div class="progress" :class="{ on: busy }" :role="busy ? 'progressbar' : undefined" aria-label="Loading"></div>
+    <LoadingLine :busy="busy" />
 
     <p v-if="missing" class="chips">
       <span class="chip active">Missing: {{ missing }}</span>
@@ -362,75 +358,6 @@ async function onDelete(id: number) {
 
 .slug {
   display: block;
-}
-
-.table.stale {
-  opacity: 0.5;
-  /* old rows must not be edited or deleted while they are being replaced */
-  pointer-events: none;
-  transition: opacity 0.2s;
-}
-
-/* room for the line is always reserved, so the page does not jump */
-.progress {
-  position: relative;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 999px;
-}
-
-.progress.on {
-  background: var(--color-background-mute);
-}
-
-.progress.on::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 35%;
-  border-radius: inherit;
-  background: hsla(160, 100%, 30%, 1);
-  animation: slide 1.1s ease-in-out infinite;
-}
-
-@keyframes slide {
-  from {
-    transform: translateX(-100%);
-  }
-
-  to {
-    transform: translateX(300%);
-  }
-}
-
-.spinner {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  margin-right: 4px;
-  border: 2px solid var(--color-border-hover);
-  border-top-color: hsla(160, 100%, 30%, 1);
-  border-radius: 50%;
-  vertical-align: -1px;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .progress.on::before {
-    width: 100%;
-    animation: none;
-    opacity: 0.6;
-  }
-
-  .spinner {
-    animation: none;
-  }
 }
 
 .table th,
