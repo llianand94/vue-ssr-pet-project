@@ -14,7 +14,7 @@ Web client for an auto parts catalog: browse by category, pick your vehicle, sea
   - **Dashboard:** quick actions, "needs attention" counts (parts without a price, part numbers, specifications or vehicles) that open the matching filtered list, parts per category, recently changed parts.
   - **Parts list:** search, category and "missing data" filters kept in the URL, paging with a remembered page size, delete with a confirm dialog, and a Back button that returns to where you came from.
   - **Part form:** part numbers, specifications, slug suggestion, fitment editor, and a warning before leaving with unsaved changes.
-  - **CSV import** to add or update parts in bulk.
+  - **CSV import** (`/admin/import`): upload a file to add or update parts in bulk; a summary and a table of the rows that were skipped, with the reason.
 
 ## Setup
 
