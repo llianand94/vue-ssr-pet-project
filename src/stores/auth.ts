@@ -80,6 +80,9 @@ export const useAuthStore = defineStore("auth-store", {
         this.error = true;
         if (e instanceof ApiError && e.status === 401)
           throw new Error("Invalid email or password");
+        // the API allows a few attempts a minute per address
+        if (e instanceof ApiError && e.status === 429)
+          throw new Error("Too many attempts. Wait a minute and try again");
         throw e;
       } finally {
         this.loading = false;
