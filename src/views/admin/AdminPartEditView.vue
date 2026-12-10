@@ -6,8 +6,10 @@ import { ApiError } from '@/api/http'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
 import { adminBack } from '@/utils/adminBack'
 import PartForm from '@/components/admin/PartForm.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
+const auth = useAuthStore()
 const id = computed(() => Number(route.params.id))
 const back = computed(() => adminBack(route.query.from))
 
@@ -76,6 +78,7 @@ async function onSave(payload: AdminPartUpdate) {
         :saving="saving"
         :saved="saved"
         :error="saveError"
+        :readonly="auth.readOnly"
         @submit="onSave"
       />
     </template>

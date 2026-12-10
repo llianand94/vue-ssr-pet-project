@@ -30,6 +30,7 @@ npm run dev            # http://localhost:5173
 | --------------- | ------------------------------------------------------------------------------ |
 | `VITE_API_URL`  | Absolute URL of the API including `/api`: the server renders pages in Node     |
 | `VITE_SITE_URL` | Public origin, no trailing slash; used for canonical links and structured data |
+| `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD` | Optional. A public read-only demo account (role `DEMO` in the API), offered on the admin login page. They end up in the browser bundle: never the real admin |
 
 `PORT` changes the server port (default 5173).
 

@@ -16,6 +16,8 @@ export const useAuthStore = defineStore("auth-store", {
   }),
   getters: {
     isAuthenticated: (state) => !!state.user,
+    // the demo account can look at everything and change nothing (the API answers 403 to a write)
+    readOnly: (state) => state.user?.role === "DEMO",
   },
   actions: {
     // the server no longer accepts our session (expired cookie)

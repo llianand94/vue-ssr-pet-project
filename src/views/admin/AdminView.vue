@@ -45,11 +45,19 @@ onMounted(load)
     </header>
 
     <nav class="toolbar" aria-label="Quick actions">
-      <RouterLink :to="{ name: 'admin-part-new', query: { from: '/admin' } }" class="btn">New part</RouterLink>
+      <RouterLink
+        v-if="!auth.readOnly"
+        :to="{ name: 'admin-part-new', query: { from: '/admin' } }"
+        class="btn"
+      >New part</RouterLink>
       <RouterLink :to="{ path: '/admin/parts', query: { from: '/admin' } }" class="action">
         Catalog<span v-if="stats" class="count">{{ stats.total }}</span>
       </RouterLink>
-      <RouterLink :to="{ path: '/admin/import', query: { from: '/admin' } }" class="action">Import CSV</RouterLink>
+      <RouterLink
+        v-if="!auth.readOnly"
+        :to="{ path: '/admin/import', query: { from: '/admin' } }"
+        class="action"
+      >Import CSV</RouterLink>
     </nav>
 
     <div v-if="loading && !stats" class="skeletons" role="status" aria-label="Loading">

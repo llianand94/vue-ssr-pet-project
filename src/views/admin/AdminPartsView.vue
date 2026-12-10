@@ -8,6 +8,7 @@ import { listQuery } from '@/utils/listQuery'
 import { adminBack } from '@/utils/adminBack'
 import { MISSING_LABELS, parseMissing } from '@/utils/adminMissing'
 import { useConfirm } from '@/hooks/useConfirm'
+import { useAuthStore } from '@/stores/auth'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useCategoriesStore } from '@/stores/categories'
 import { useListPrefs } from '@/stores/listPrefs'
@@ -20,6 +21,7 @@ import Pagination from '@/ui/Pagination.vue'
 
 // admin is client-only (no SSR), so a plain watch is enough: no onServerPrefetch
 const route = useRoute()
+const auth = useAuthStore()
 const router = useRouter()
 const { page, limit } = useListQuery({ remember: true })
 const listPrefs = useListPrefs()
@@ -212,7 +214,7 @@ async function onDelete(id: number) {
         <RouterLink v-if="back" :to="back.to" class="back">← {{ back.label }}</RouterLink>
         <h1>Parts</h1>
       </div>
-      <button class="btn" type="button" @click="onCreate">+ New part</button>
+      <button v-if="!auth.readOnly" class="btn" type="button" @click="onCreate">+ New part</button>
     </header>
 
     <form class="search" role="search" @submit.prevent="applySearch">
@@ -294,8 +296,11 @@ async function onDelete(id: number) {
             <td>{{ part.price === null ? '—' : `${part.price} €` }}</td>
             <td class="actions-cell">
               <div class="actions">
-                <button class="btn" type="button" @click="onEdit(part.id)">Edit</button>
+                <button class="btn" type="button" @click="onEdit(part.id)">
+                  {{ auth.readOnly ? 'View' : 'Edit' }}
+                </button>
                 <button
+                  v-if="!auth.readOnly"
                   class="btn"
                   type="button"
                   :disabled="deletingId !== null"

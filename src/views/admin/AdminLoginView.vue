@@ -12,6 +12,10 @@ const router = useRouter()
 
 const form = ref({ email: '', password: '' })
 const expired = route.query.expired === '1'
+// a public read-only account, offered when the build has it (see .env.example)
+const demoEmail = import.meta.env.VITE_DEMO_EMAIL
+const demoPassword = import.meta.env.VITE_DEMO_PASSWORD
+const hasDemo = !!demoEmail && !!demoPassword
 const loading = ref(false)
 const error = ref<string | null>(null)
 
@@ -19,6 +23,10 @@ const error = ref<string | null>(null)
 function redirectTarget() {
   const raw = route.query.redirect
   return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/admin'
+}
+
+function fillDemo() {
+  form.value = { email: demoEmail ?? '', password: demoPassword ?? '' }
 }
 
 async function onSubmit() {
@@ -58,6 +66,11 @@ async function onSubmit() {
       <button class="btn" type="submit" :disabled="loading">
         {{ loading ? 'Signing in…' : 'Sign in' }}
       </button>
+
+      <p v-if="hasDemo" class="demo muted">
+        Just looking? Use the demo account, it can see everything and change nothing.
+        <button class="link" type="button" @click="fillDemo">Fill in the demo login</button>
+      </p>
     </form>
   </main>
 </template>
@@ -97,5 +110,20 @@ input {
 .error {
   margin: 0;
   color: #c0392b;
+}
+
+.demo {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  cursor: pointer;
 }
 </style>

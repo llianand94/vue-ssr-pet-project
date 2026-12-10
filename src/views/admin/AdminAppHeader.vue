@@ -22,7 +22,8 @@ async function logout() {
 
     <nav class="main-nav" aria-label="Main">
       <RouterLink to="/admin/parts">Parts</RouterLink>
-      <RouterLink to="/admin/import">Import</RouterLink>
+      <RouterLink v-if="!auth.readOnly" to="/admin/import">Import</RouterLink>
+      <span v-if="auth.readOnly" class="demo-badge" title="This account can look but not change">Demo · read-only</span>
       <!-- plain link: the public site is server-rendered, so load it from the server -->
       <a href="/">View site</a>
       <button class="logout" type="button" @click="logout">Logout</button>
@@ -75,6 +76,14 @@ async function logout() {
   border: 1px solid transparent;
   border-radius: 999px;
   color: var(--color-text);
+}
+
+.demo-badge {
+  padding: 4px 12px;
+  border: 1px dashed var(--color-border-hover);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
 .main-nav .logout {

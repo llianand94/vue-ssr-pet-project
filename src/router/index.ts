@@ -19,9 +19,12 @@ export function createAppRouter(history: RouterHistory) {
     if (!auth.loaded) await auth.fetchMe();
     // the login page is public, but a logged-in user has no reason to see it
     if (to.meta.public) return auth.isAuthenticated ? { name: "admin" } : true;
-    return auth.isAuthenticated
-      ? true
-      : { name: "admin-login", query: { redirect: to.fullPath } };
+    if (!auth.isAuthenticated) {
+      return { name: "admin-login", query: { redirect: to.fullPath } };
+    }
+    // pages that only change data are closed to the read-only demo account
+    if (to.meta.write && auth.readOnly) return { name: "admin" };
+    return true;
   });
   // client only: the server never makes authenticated calls
   if (!import.meta.env.SSR) {

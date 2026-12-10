@@ -18,8 +18,10 @@ const props = withDefaults(
     saved?: boolean
     error?: string | null
     submitLabel?: string
+    // the demo account: every field is locked and there is no save button
+    readonly?: boolean
   }>(),
-  { submitLabel: 'Save changes' },
+  { submitLabel: 'Save changes', readonly: false },
 )
 const emit = defineEmits<{ submit: [payload: AdminPartUpdate] }>()
 
@@ -128,124 +130,129 @@ function onSubmit() {
 
 <template>
   <form class="form" @submit.prevent="onSubmit">
-    <section class="card section">
-      <h2>Basics</h2>
-      <div class="grid">
-        <label class="field">Name <input v-model="form.name" required /></label>
-        <label class="field">Brand <input v-model="form.brand" required /></label>
-        <label class="field span">Slug
-          <input
-            v-model="form.slug"
-            required
-            @input="slugEdited = ($event.target as HTMLInputElement).value !== ''"
-          />
-          <small class="hint">
-            Used in the part's address: /part/{{ form.slug || 'slug' }}
-            <template v-if="isNew && !slugEdited">· filled from the name until you edit it</template>
-          </small>
-        </label>
-        <label class="field span">Description
-          <textarea v-model="form.description" rows="3" />
-          <small class="hint">{{ form.description.length }} characters</small>
-        </label>
-      </div>
-    </section>
+    <!-- a disabled fieldset locks all the fields and buttons inside it -->
+    <fieldset class="lock" :disabled="readonly">
+      <section class="card section">
+        <h2>Basics</h2>
+        <div class="grid">
+          <label class="field">Name <input v-model="form.name" required /></label>
+          <label class="field">Brand <input v-model="form.brand" required /></label>
+          <label class="field span">Slug
+            <input
+              v-model="form.slug"
+              required
+              @input="slugEdited = ($event.target as HTMLInputElement).value !== ''"
+            />
+            <small class="hint">
+              Used in the part's address: /part/{{ form.slug || 'slug' }}
+              <template v-if="isNew && !slugEdited">· filled from the name until you edit it</template>
+            </small>
+          </label>
+          <label class="field span">Description
+            <textarea v-model="form.description" rows="3" />
+            <small class="hint">{{ form.description.length }} characters</small>
+          </label>
+        </div>
+      </section>
 
-    <section class="card section">
-      <h2>Price &amp; category</h2>
-      <div class="grid">
-        <label class="field">Price
-          <span class="affix">
-            <input v-model.number="form.price" type="number" min="0" step="0.01" />
-            <span class="suffix" aria-hidden="true">€</span>
-          </span>
-          <small class="hint">Leave empty for “price on request”</small>
-        </label>
-        <label class="field">Category
-          <select v-model.number="form.categoryId" required>
-            <option :value="0" disabled>Choose a category</option>
-            <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-          </select>
-        </label>
-      </div>
-    </section>
+      <section class="card section">
+        <h2>Price &amp; category</h2>
+        <div class="grid">
+          <label class="field">Price
+            <span class="affix">
+              <input v-model.number="form.price" type="number" min="0" step="0.01" />
+              <span class="suffix" aria-hidden="true">€</span>
+            </span>
+            <small class="hint">Leave empty for “price on request”</small>
+          </label>
+          <label class="field">Category
+            <select v-model.number="form.categoryId" required>
+              <option :value="0" disabled>Choose a category</option>
+              <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+            </select>
+          </label>
+        </div>
+      </section>
 
-    <section class="card section">
-      <h2>Part numbers</h2>
-      <ul v-if="form.partNumbers.length" class="chips">
-        <li v-for="(n, i) in form.partNumbers" :key="n" class="chip number">
-          {{ n }}
-          <button class="remove" type="button" :aria-label="`Remove ${n}`" @click="removeNumber(i)">
-            ×
-          </button>
-        </li>
-      </ul>
-      <p v-else class="muted">No part numbers yet</p>
+      <section class="card section">
+        <h2>Part numbers</h2>
+        <ul v-if="form.partNumbers.length" class="chips">
+          <li v-for="(n, i) in form.partNumbers" :key="n" class="chip number">
+            {{ n }}
+            <button class="remove" type="button" :aria-label="`Remove ${n}`" @click="removeNumber(i)">
+              ×
+            </button>
+          </li>
+        </ul>
+        <p v-else class="muted">No part numbers yet</p>
 
-      <div class="field">
-        <label for="new-number">Add a part number</label>
-        <div class="add">
-          <input
-            id="new-number"
-            v-model="newNumber"
-            maxlength="191"
-            @keydown.enter.prevent="addNumber"
-          />
-          <button class="btn" type="button" :disabled="!newNumber.trim()" @click="addNumber">
-            Add
+        <div class="field">
+          <label for="new-number">Add a part number</label>
+          <div class="add">
+            <input
+              id="new-number"
+              v-model="newNumber"
+              maxlength="191"
+              @keydown.enter.prevent="addNumber"
+            />
+            <button class="btn" type="button" :disabled="!newNumber.trim()" @click="addNumber">
+              Add
+            </button>
+          </div>
+          <small v-if="numberError" class="hint error" role="alert">{{ numberError }}</small>
+          <small v-else class="hint">The first number is the main one shown in the list</small>
+        </div>
+      </section>
+
+      <section class="card section">
+        <h2>Specifications</h2>
+        <p v-if="!specRows.length" class="muted">No specifications yet</p>
+        <!-- .field gives the inputs below the same look as the other fields of the form -->
+        <div v-else class="field">
+          <div class="spec spec-head" aria-hidden="true">
+            <span>Name</span>
+            <span>Value</span>
+          </div>
+          <div v-for="(row, i) in specRows" :key="i" class="spec">
+            <input
+              v-model="row.name"
+              placeholder="Width"
+              :maxlength="MAX_SPEC_NAME"
+              :aria-label="`Specification ${i + 1} name`"
+            />
+            <input
+              v-model="row.value"
+              placeholder="142 mm"
+              :maxlength="MAX_SPEC_VALUE"
+              :aria-label="`Specification ${i + 1} value`"
+            />
+            <button
+              class="remove"
+              type="button"
+              :aria-label="`Remove specification ${i + 1}`"
+              @click="removeSpec(i)"
+            >
+              ×
+            </button>
+          </div>
+          <small v-if="specError" class="hint error" role="alert">{{ specError }}</small>
+        </div>
+        <div>
+          <button class="btn" type="button" :disabled="specRows.length >= MAX_SPECS" @click="addSpec">
+            Add specification
           </button>
         </div>
-        <small v-if="numberError" class="hint error" role="alert">{{ numberError }}</small>
-        <small v-else class="hint">The first number is the main one shown in the list</small>
-      </div>
-    </section>
+      </section>
 
-    <section class="card section">
-      <h2>Specifications</h2>
-      <p v-if="!specRows.length" class="muted">No specifications yet</p>
-      <!-- .field gives the inputs below the same look as the other fields of the form -->
-      <div v-else class="field">
-        <div class="spec spec-head" aria-hidden="true">
-          <span>Name</span>
-          <span>Value</span>
-        </div>
-        <div v-for="(row, i) in specRows" :key="i" class="spec">
-          <input
-            v-model="row.name"
-            placeholder="Width"
-            :maxlength="MAX_SPEC_NAME"
-            :aria-label="`Specification ${i + 1} name`"
-          />
-          <input
-            v-model="row.value"
-            placeholder="142 mm"
-            :maxlength="MAX_SPEC_VALUE"
-            :aria-label="`Specification ${i + 1} value`"
-          />
-          <button
-            class="remove"
-            type="button"
-            :aria-label="`Remove specification ${i + 1}`"
-            @click="removeSpec(i)"
-          >
-            ×
-          </button>
-        </div>
-        <small v-if="specError" class="hint error" role="alert">{{ specError }}</small>
-      </div>
-      <div>
-        <button class="btn" type="button" :disabled="specRows.length >= MAX_SPECS" @click="addSpec">
-          Add specification
-        </button>
-      </div>
-    </section>
+      <section class="card section">
+        <h2>Fits vehicles ({{ form.vehicles?.length ?? 0 }})</h2>
+        <FitmentEditor :model-value="form.vehicles ?? []" @update:model-value="form.vehicles = $event" />
+      </section>
 
-    <section class="card section">
-      <h2>Fits vehicles ({{ form.vehicles?.length ?? 0 }})</h2>
-      <FitmentEditor :model-value="form.vehicles ?? []" @update:model-value="form.vehicles = $event" />
-    </section>
+    </fieldset>
 
-    <div class="actions">
+    <p v-if="readonly" class="note muted">This is a read-only demo account: changes are not saved.</p>
+    <div v-else class="actions">
       <p v-if="error" class="note error" role="alert">{{ error }}</p>
       <p v-else-if="dirty" class="note muted">Unsaved changes</p>
       <p v-else-if="saved" class="note muted">Saved</p>
@@ -257,6 +264,15 @@ function onSubmit() {
 </template>
 
 <style scoped>
+/* the fieldset only groups the fields: it must not change the layout */
+.lock {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
 .form {
   display: flex;
   flex-direction: column;
