@@ -28,7 +28,7 @@ onMounted(async () => {
         <span class="muted">Manage the catalog</span>
       </RouterLink>
 
-      <RouterLink to="/admin/import" class="card link">
+      <RouterLink :to="{ path: '/admin/import', query: { from: '/admin' } }" class="card link">
         <span class="label muted">Import</span>
         <strong class="value">CSV</strong>
         <span class="muted">Add or update parts from a file</span>
