@@ -23,7 +23,7 @@ describe('importParts', () => {
 
     await expect(importParts(csv())).resolves.toEqual(report)
 
-    const [url, init] = fetchMock.mock.calls[0]
+    const [url, init] = fetchMock.mock.calls[0]!
     expect(url).toBe('http://api.test/api/admin/import')
     expect(init.method).toBe('POST')
     expect(init.credentials).toBe('include')
