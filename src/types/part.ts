@@ -46,3 +46,13 @@ export interface AdminPart {
   partNumbers: string[]
   vehicles: Vehicle[] | null
 }
+
+export type ImportRowError = { row: number; message: string };
+
+export type ImportResult = {
+  created: number;
+  updated: number;
+  errors: ImportRowError[];
+  // set only when the import stopped on an unexpected error: this row and the next ones are not saved
+  stoppedAtRow?: number;
+};

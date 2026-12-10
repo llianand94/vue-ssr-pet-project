@@ -28,11 +28,11 @@ onMounted(async () => {
         <span class="muted">Manage the catalog</span>
       </RouterLink>
 
-      <div class="card disabled" aria-disabled="true">
+      <RouterLink to="/admin/import" class="card link">
         <span class="label muted">Import</span>
         <strong class="value">CSV</strong>
-        <span class="muted">Coming soon</span>
-      </div>
+        <span class="muted">Add or update parts from a file</span>
+      </RouterLink>
     </div>
   </section>
 </template>
@@ -53,10 +53,6 @@ onMounted(async () => {
 .value {
   color: var(--color-heading);
   font-size: 1.75rem;
-}
-
-.card.disabled {
-  opacity: 0.6;
 }
 
 @media (hover: hover) {

@@ -1,5 +1,5 @@
 import type { PartsPage } from "@/types/catalog";
-import type { AdminPart, AdminPartUpdate } from "@/types/part";
+import type { AdminPart, AdminPartUpdate, ImportResult } from "@/types/part";
 import { apiCall, ApiError } from "./http";
 
 // admin requests carry the session cookie; public ones do not
@@ -48,5 +48,18 @@ export function deleteAdminPart(id: number): Promise<void> {
     method: "DELETE",
     credentials: "include",
     handleUnauthorized: true,
+  });
+}
+
+// the file goes in the "file" field; up to 5000 rows are saved one by one, so the wait is long
+export function importParts(file: File): Promise<ImportResult> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return apiCall<ImportResult>("/admin/import", {
+    method: "POST",
+    formData,
+    credentials: "include",
+    timeoutMs: 120_000,
+    handleUnauthorized: false,
   });
 }

@@ -1,5 +1,6 @@
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  // `serverMessage`: the text the API sent in its error body, when there is one
+  constructor(public status: number, message: string, public serverMessage?: string) {
     super(message);
   }
 }
@@ -14,6 +15,9 @@ export type ApiOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   query?: Record<string, string | number | undefined>;
   body?: object;
+  // a multipart upload; the browser sets the Content-Type with the boundary itself
+  formData?: FormData;
+  timeoutMs?: number;
   credentials?: RequestCredentials;
   // false: on 401 do not run the global handler; the caller deals with it (a form with unsaved edits)
   handleUnauthorized?: boolean;
@@ -21,7 +25,7 @@ export type ApiOptions = {
 
 export async function apiCall<T>(
   path: string,
-  { method = "GET", query = {}, body, credentials, handleUnauthorized = true }: ApiOptions = {}
+  { method = "GET", query = {}, body, formData, timeoutMs = 5000, credentials, handleUnauthorized = true }: ApiOptions = {}
 ): Promise<T> {
   const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
   if (!base) throw new Error("VITE_API_URL is not set");
@@ -37,14 +41,20 @@ export async function apiCall<T>(
     credentials,
     method,
     headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(5000),
+    body: formData ?? (body !== undefined ? JSON.stringify(body) : undefined),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   // /auth/* answers 401 for ordinary reasons (wrong password, not logged in): not an expiry
   if (handleUnauthorized && res.status === 401 && credentials === "include" && !path.startsWith("/auth/"))
     onUnauthorized?.();
-  if (!res.ok)
-    throw new ApiError(res.status, `${method} ${path} failed: ${res.status}`);
+  if (!res.ok) {
+    const sent = await res.json().then((b) => b?.message, () => undefined);
+    throw new ApiError(
+      res.status,
+      `${method} ${path} failed: ${res.status}`,
+      typeof sent === "string" ? sent : undefined
+    );
+  }
   
   if (res.status === 204 ) return undefined as T;
   return res.json() as Promise<T>;
