@@ -4,6 +4,7 @@ import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
 import Breadcrumbs from '@/ui/Breadcrumbs.vue';
 import NotFound from '@/components/NotFound.vue';
+import { safeLocalPath } from '@/utils/safePath';
 import { breadcrumbJsonLd, type Crumb } from '@/utils/breadcrumbs';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
 import { useRoute } from 'vue-router';
@@ -19,10 +20,7 @@ const ssrContext = import.meta.env.SSR
   ? useSSRContext<SsrContext>()
   : undefined
 
-const backTo = computed(() => {
-  const raw = route.query.from
-  return typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') ? raw : null
-})
+const backTo = computed(() => safeLocalPath(route.query.from))
 const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
 const { items: categories } = storeToRefs(useCategoriesStore())
