@@ -1,42 +1,61 @@
-# vue-ssr-pet-project
+# parts-web
 
-This template should help get you started developing with Vue 3 in Vite.
+Web client for an auto parts catalog: browse by category, pick your vehicle, search by part number or text. Includes a small admin for managing parts. Backend: [parts-api](https://github.com/lliana94/vue-api-ssr-pet-project).
 
-## Recommended IDE Setup
+**Stack:** Vue 3 (`<script setup>`, TypeScript), Vue Router, Pinia, Vite, Express (SSR), Unhead, Vitest.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Features
 
-## Recommended Browser Setup
+- **Server-side rendering** of the public pages: canonical URLs, meta tags, JSON-LD (`Product`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`.
+- **Search** by part number (spaces and dashes are ignored: `0 986-494 105` finds `0986494105`) and by text, with the match highlighted. A part page links back to the results it was opened from.
+- **My vehicle** filter, remembered in a cookie.
+- **Admin** (`/admin`, client-only, behind a login): parts list with search, category filter, paging and delete; create and edit form with part numbers, slug suggestion, fitment editor, and a warning before leaving with unsaved changes.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Setup
 
-## Type Support for `.vue` Imports in TS
+The API must be running first (see its README).
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
+cp .env.example .env   # set VITE_API_URL and VITE_SITE_URL
+npm run dev            # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+| Variable        | Description                                                                    |
+| --------------- | ------------------------------------------------------------------------------ |
+| `VITE_API_URL`  | Absolute URL of the API including `/api`: the server renders pages in Node     |
+| `VITE_SITE_URL` | Public origin, no trailing slash; used for canonical links and structured data |
 
-```sh
-npm run dev
+`PORT` changes the server port (default 5173).
+
+## Scripts
+
+| Command              | Description                                      |
+| -------------------- | ------------------------------------------------ |
+| `npm run dev`        | SSR server with Vite middleware and hot reload   |
+| `npm run build`      | Type-check, then build the client and the server |
+| `npm start`          | Serve the production build from `dist/`          |
+| `npm test`           | Unit tests (Vitest)                              |
+| `npm run type-check` | `vue-tsc`                                        |
+
+## Structure
+
+```
+server.ts        Express server: dev (Vite) and production runtimes
+src/
+  api/           API calls (one `apiCall` wrapper for server and browser)
+  components/    feature components (admin/ holds the admin ones)
+  config/        constants and settings
+  hooks/         composables (list query, confirm dialog, vehicle)
+  layouts/       public and admin layouts
+  router/        public and admin routes
+  stores/        Pinia stores (created per request on the server)
+  ui/            generic UI (pagination, highlight, breadcrumbs)
+  utils/         pure helpers, covered by tests
+  views/         pages
 ```
 
-### Type-Check, Compile and Minify for Production
+## Notes
 
-```sh
-npm run build
-```
+- Pages are a function of the URL (`?q=`, `?category=`, `?page=`, `?limit=`), so links are shareable and canonical.
+- The admin is not server-rendered, so its state (for example the saved page size) may live in the browser; public pages never depend on it.
