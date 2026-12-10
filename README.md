@@ -7,9 +7,14 @@ Web client for an auto parts catalog: browse by category, pick your vehicle, sea
 ## Features
 
 - **Server-side rendering** of the public pages: canonical URLs, meta tags, JSON-LD (`Product`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`.
+- **Part page** with all part numbers and a specifications table (also in the JSON-LD).
 - **Search** by part number (spaces and dashes are ignored: `0 986-494 105` finds `0986494105`) and by text, with the match highlighted. A part page links back to the results it was opened from.
 - **My vehicle** filter, remembered in a cookie.
-- **Admin** (`/admin`, client-only, behind a login): parts list with search, category filter, paging and delete; create and edit form with part numbers, slug suggestion, fitment editor, and a warning before leaving with unsaved changes.
+- **Admin** (`/admin`, client-only, behind a login):
+  - **Dashboard:** quick actions, "needs attention" counts (parts without a price, part numbers, specifications or vehicles) that open the matching filtered list, parts per category, recently changed parts.
+  - **Parts list:** search, category and "missing data" filters kept in the URL, paging with a remembered page size, delete with a confirm dialog, and a Back button that returns to where you came from.
+  - **Part form:** part numbers, specifications, slug suggestion, fitment editor, and a warning before leaving with unsaved changes.
+  - **CSV import** to add or update parts in bulk.
 
 ## Setup
 
