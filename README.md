@@ -1,6 +1,6 @@
 # parts-web
 
-Web client for an auto parts catalog: browse by category, pick your vehicle, search by part number or text. Includes a small admin for managing parts. Backend: [parts-api](https://github.com/lliana94/vue-api-ssr-pet-project).
+Web client for an auto parts catalog: browse by category, pick your vehicle, search by part number or text. Includes a small admin for managing parts. Backend: [parts-api](https://github.com/llianand94/vue-api-ssr-pet-project).
 
 **Stack:** Vue 3 (`<script setup>`, TypeScript), Vue Router, Pinia, Vite, Express (SSR), Unhead, Vitest.
 
