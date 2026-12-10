@@ -82,14 +82,4 @@ summary {
   justify-content: space-between;
   gap: var(--space-sm);
 }
-
-.remove {
-  padding: 0 10px;
-  border: 1px solid var(--color-border-hover);
-  border-radius: 8px;
-  font-size: 1.1rem;
-  color: var(--color-text);
-  background: transparent;
-  cursor: pointer;
-}
 </style>
