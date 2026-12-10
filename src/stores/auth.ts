@@ -10,6 +10,8 @@ type AdminUser = Record<string, any> & {
 export const useAuthStore = defineStore("auth-store", {
   state: () => ({
     user: null as AdminUser | null,
+    // a request answered 401 while the admin was on a page they must not leave (see the banner)
+    sessionExpired: false,
     ...createRequestState(),
   }),
   getters: {
@@ -19,7 +21,26 @@ export const useAuthStore = defineStore("auth-store", {
     // the server no longer accepts our session (expired cookie)
     expire() {
       this.user = null;
+      this.sessionExpired = false;
       this.loaded = true;
+    },
+    // show the "sign in again" banner and keep the page as it is
+    markExpired() {
+      this.sessionExpired = true;
+    },
+    // "I signed in": true when the session works again, and the banner goes away
+    async recheck(): Promise<boolean> {
+      try {
+        const me = await apiCall<AdminUser>("/auth/me", { credentials: "include" });
+        if (me) {
+          this.user = me;
+          this.sessionExpired = false;
+          return true;
+        }
+      } catch {
+        // still signed out, or the server is not reachable
+      }
+      return false;
     },
     async fetchMe() {
       if (this.user) return;
@@ -73,6 +94,7 @@ export const useAuthStore = defineStore("auth-store", {
         this.error = true;
       } finally {
         this.user = null;
+        this.sessionExpired = false;
         this.loading = false;
         this.loaded = true;
       }

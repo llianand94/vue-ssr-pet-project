@@ -25,9 +25,13 @@ export function createAppRouter(history: RouterHistory) {
   });
   // client only: the server never makes authenticated calls
   if (!import.meta.env.SSR) {
-    setUnauthorizedHandler(() => {
+    setUnauthorizedHandler((mode) => {
       const current = router.currentRoute.value;
       if (current.meta.public) return;
+      if (mode === "banner") {
+        useAuthStore().markExpired();
+        return;
+      }
       useAuthStore().expire();
       router.push({ name: "admin-login", query: { redirect: current.fullPath, expired: "1" } });
     });

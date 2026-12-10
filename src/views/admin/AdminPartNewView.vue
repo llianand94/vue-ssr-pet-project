@@ -14,23 +14,17 @@ const blank = emptyPart()
 const partForm = ref<InstanceType<typeof PartForm> | null>(null)
 const saving = ref(false)
 const error = ref<string | null>(null)
-const sessionExpired = ref(false)
 
 async function onCreate(payload: AdminPartUpdate) {
   saving.value = true
   error.value = null
-  sessionExpired.value = false
   try {
     const created = await createAdminPart(payload)
     // saved: leaving this page must not ask about "unsaved changes"
     partForm.value?.markClean()
     await router.replace({ name: 'admin-part', params: { id: created.id } })
   } catch (e) {
-    // stay on the page: a redirect would throw what was typed away
-    if (e instanceof ApiError && e.status === 401) {
-      sessionExpired.value = true
-      return
-    }
+    if (e instanceof ApiError && e.status === 401) return
     error.value =
       e instanceof ApiError && e.status === 409
         ? 'A part with this slug already exists'
@@ -55,7 +49,6 @@ async function onCreate(payload: AdminPartUpdate) {
       :part="blank"
       :saving="saving"
       :error="error"
-      :session-expired="sessionExpired"
       submit-label="Create part"
       @submit="onCreate"
     />

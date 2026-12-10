@@ -30,7 +30,7 @@ export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<Admi
     body,
     credentials: "include",
     // keep the page and the unsaved edits when the session has expired
-    handleUnauthorized: false,
+    onUnauthorized: "banner",
   });
 }
 
@@ -39,7 +39,7 @@ export function createAdminPart(body: AdminPartUpdate): Promise<AdminPart> {
     method: "POST",
     body,
     credentials: "include",
-    handleUnauthorized: false,
+    onUnauthorized: "banner",
   });
 }
 
@@ -47,7 +47,6 @@ export function deleteAdminPart(id: number): Promise<void> {
   return apiCall<any>(`/admin/parts/${id}`, {
     method: "DELETE",
     credentials: "include",
-    handleUnauthorized: true,
   });
 }
 
@@ -60,6 +59,6 @@ export function importParts(file: File): Promise<ImportResult> {
     formData,
     credentials: "include",
     timeoutMs: 120_000,
-    handleUnauthorized: false,
+    onUnauthorized: "banner",
   });
 }

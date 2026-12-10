@@ -17,7 +17,6 @@ const props = withDefaults(
     saving?: boolean
     saved?: boolean
     error?: string | null
-    sessionExpired?: boolean
     submitLabel?: string
   }>(),
   { submitLabel: 'Save changes' },
@@ -247,12 +246,7 @@ function onSubmit() {
     </section>
 
     <div class="actions">
-      <p v-if="sessionExpired" class="note error" role="alert">
-        Your session expired.
-        <a href="/admin/login" target="_blank" rel="noopener">Sign in again</a>
-        in a new tab, then press Save.
-      </p>
-      <p v-else-if="error" class="note error" role="alert">{{ error }}</p>
+      <p v-if="error" class="note error" role="alert">{{ error }}</p>
       <p v-else-if="dirty" class="note muted">Unsaved changes</p>
       <p v-else-if="saved" class="note muted">Saved</p>
       <button class="btn save" type="submit" :disabled="!canSave">

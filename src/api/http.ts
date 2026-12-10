@@ -5,10 +5,15 @@ export class ApiError extends Error {
   }
 }
 
+// what to do when the server no longer accepts the session:
+// "redirect": go to the login page (nothing is lost on a list page)
+// "banner": stay on the page and show a notice, so what was typed or chosen is kept
+export type UnauthorizedMode = "redirect" | "banner";
+
 // set once by the app: called when an authenticated (admin) request answers 401
-let onUnauthorized: (() => void) | undefined;
-export function setUnauthorizedHandler(fn: (() => void) | undefined) {
-  onUnauthorized = fn;
+let unauthorizedHandler: ((mode: UnauthorizedMode) => void) | undefined;
+export function setUnauthorizedHandler(fn: ((mode: UnauthorizedMode) => void) | undefined) {
+  unauthorizedHandler = fn;
 }
 
 export type ApiOptions = {
@@ -19,13 +24,13 @@ export type ApiOptions = {
   formData?: FormData;
   timeoutMs?: number;
   credentials?: RequestCredentials;
-  // false: on 401 do not run the global handler; the caller deals with it (a form with unsaved edits)
-  handleUnauthorized?: boolean;
+  // see UnauthorizedMode; "banner" is for requests sent from a form with unsaved edits or a chosen file
+  onUnauthorized?: UnauthorizedMode;
 };
 
 export async function apiCall<T>(
   path: string,
-  { method = "GET", query = {}, body, formData, timeoutMs = 5000, credentials, handleUnauthorized = true }: ApiOptions = {}
+  { method = "GET", query = {}, body, formData, timeoutMs = 5000, credentials, onUnauthorized = "redirect" }: ApiOptions = {}
 ): Promise<T> {
   const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
   if (!base) throw new Error("VITE_API_URL is not set");
@@ -45,8 +50,8 @@ export async function apiCall<T>(
     signal: AbortSignal.timeout(timeoutMs),
   });
   // /auth/* answers 401 for ordinary reasons (wrong password, not logged in): not an expiry
-  if (handleUnauthorized && res.status === 401 && credentials === "include" && !path.startsWith("/auth/"))
-    onUnauthorized?.();
+  if (res.status === 401 && credentials === "include" && !path.startsWith("/auth/"))
+    unauthorizedHandler?.(onUnauthorized);
   if (!res.ok) {
     const sent = await res.json().then((b) => b?.message, () => undefined);
     throw new ApiError(

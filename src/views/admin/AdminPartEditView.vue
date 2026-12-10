@@ -36,22 +36,16 @@ watch(id, load, { immediate: true })
 const saving = ref(false)
 const saved = ref(false)
 const saveError = ref<string | null>(null)
-const sessionExpired = ref(false)
 
 async function onSave(payload: AdminPartUpdate) {
   saving.value = true
   saved.value = false
   saveError.value = null
-  sessionExpired.value = false
   try {
     part.value = await updateAdminPart(id.value, payload)
     saved.value = true
   } catch (e) {
-    // stay on the page: a redirect would throw the unsaved edits away
-    if (e instanceof ApiError && e.status === 401) {
-      sessionExpired.value = true
-      return
-    }
+    if (e instanceof ApiError && e.status === 401) return
     saveError.value =
       e instanceof ApiError && e.status === 400 ? 'Some fields are invalid' : (e as Error).message
   } finally {
@@ -80,7 +74,6 @@ async function onSave(payload: AdminPartUpdate) {
         :saving="saving"
         :saved="saved"
         :error="saveError"
-        :session-expired="sessionExpired"
         @submit="onSave"
       />
     </template>

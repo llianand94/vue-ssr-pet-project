@@ -18,15 +18,12 @@ const file = ref<File | null>(null)
 const uploading = ref(false)
 // a refused file (the whole import failed): one message, no table
 const failure = ref<string | null>(null)
-// 401: the file stays chosen, the admin signs in again in a new tab and presses Import again
-const sessionExpired = ref(false)
 const result = ref<ImportResult | null>(null)
 
 function choose(picked: File | null) {
   file.value = picked
   result.value = null
   failure.value = null
-  sessionExpired.value = false
   if (picked && picked.size > MAX_BYTES) {
     failure.value = 'The file is larger than 2 MB'
     file.value = null
@@ -64,13 +61,11 @@ async function submit() {
   if (!file.value || uploading.value) return
   uploading.value = true
   failure.value = null
-  sessionExpired.value = false
   result.value = null
   try {
     result.value = await importParts(file.value)
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) sessionExpired.value = true
-    else failure.value = describeFailure(e)
+    if (!(e instanceof ApiError && e.status === 401)) failure.value = describeFailure(e)
   } finally {
     uploading.value = false
   }
@@ -131,12 +126,7 @@ const saved = computed(() => (result.value ? result.value.created + result.value
         </template>
       </label>
 
-      <p v-if="sessionExpired" class="error" role="alert">
-        Your session expired, nothing was imported.
-        <a href="/admin/login" target="_blank" rel="noopener">Sign in again</a>
-        in a new tab, then press Import.
-      </p>
-      <p v-else-if="failure" class="error" role="alert">{{ failure }}</p>
+      <p v-if="failure" class="error" role="alert">{{ failure }}</p>
       <p v-if="uploading" class="muted" role="status">
         Importing, this can take a while for a large file…
       </p>
