@@ -60,10 +60,43 @@ onMounted(load)
       >Import CSV</RouterLink>
     </nav>
 
-    <div v-if="loading && !stats" class="skeletons" role="status" aria-label="Loading">
-      <div class="skeleton block"></div>
-      <div class="skeleton block"></div>
-      <div class="skeleton block"></div>
+    <div v-if="loading && !stats" role="status" aria-label="Loading" class="loading">
+      <section class="block-section" aria-hidden="true">
+        <h2>Needs attention</h2>
+        <div class="cards small">
+          <div v-for="a in attention" :key="a.kind" class="card tile attn">
+            <span class="tile-label"><span class="sk">{{ a.label }}</span></span>
+            <strong class="value"><span class="sk">00</span></strong>
+            <span class="tile-badge sk">✓ All good</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block-section" aria-hidden="true">
+        <h2>By category</h2>
+        <ul class="rows">
+          <li v-for="n in 4" :key="n">
+            <div class="row">
+              <span class="name"><span class="sk">Category name</span></span>
+              <span class="bar"></span>
+              <span class="count"><span class="sk">00</span></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="block-section" aria-hidden="true">
+        <h2>Recently changed</h2>
+        <ul class="rows">
+          <li v-for="n in 5" :key="n">
+            <div class="row recent">
+              <span class="name"><span class="sk">Part name and number</span></span>
+              <span class="sk">Brand</span>
+              <span class="sk">2 days ago</span>
+            </div>
+          </li>
+        </ul>
+      </section>
     </div>
 
     <div v-else-if="failed && !stats" class="status" role="alert">
@@ -330,17 +363,26 @@ onMounted(load)
   font-variant-numeric: tabular-nums;
 }
 
-.skeletons {
+/* a placeholder: the real text is kept (it gives the size) but not shown */
+.loading {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-lg);
+  /* placeholders are not buttons: no hover, no clicks */
+  pointer-events: none;
+  user-select: none;
 }
 
-.skeleton.block {
-  height: 96px;
-  border-radius: var(--radius);
+.sk {
+  border-radius: 4px;
+  color: transparent;
   background: var(--color-background-mute);
   animation: pulse 1.4s ease-in-out infinite;
+}
+
+.tile-badge.sk {
+  /* the real badge is a pill with a tint; here it is one grey pill */
+  border-radius: 999px;
 }
 
 @keyframes pulse {
@@ -350,7 +392,7 @@ onMounted(load)
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton.block {
+  .sk {
     animation: none;
   }
 }

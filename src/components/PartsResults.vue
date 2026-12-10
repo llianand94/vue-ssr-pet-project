@@ -117,6 +117,7 @@ const busy = useBusy(() => props.loading)
 
 .skeleton {
   height: 66px;
+  pointer-events: none;
   background: var(--color-background-soft);
   animation: pulse 1.4s ease-in-out infinite;
 }
