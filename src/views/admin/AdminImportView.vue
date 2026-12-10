@@ -4,11 +4,11 @@ import { useRoute } from 'vue-router'
 import { importParts } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { ImportResult } from '@/types/part'
-import { safeLocalPath } from '@/utils/safePath'
+import { adminBack } from '@/utils/adminBack'
 
 
 const route = useRoute()
-const fromDashboard = computed(() => safeLocalPath(route.query.from) === '/admin')
+const back = computed(() => adminBack(route.query.from))
 
 // the API refuses more than this; checking here saves a useless upload
 const MAX_BYTES = 2 * 1024 * 1024
@@ -93,9 +93,7 @@ const saved = computed(() => (result.value ? result.value.created + result.value
 <template>
   <section class="page">
     <header class="head">
-      <RouterLink :to="fromDashboard ? '/admin' : '/admin/parts'" class="back">
-        ← {{ fromDashboard ? 'Dashboard' : 'Parts' }}
-      </RouterLink>
+      <RouterLink :to="back.to" class="back">← {{ back.label }}</RouterLink>
       <h1>Import parts from CSV</h1>
     </header>
 

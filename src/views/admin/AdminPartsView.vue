@@ -5,6 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { deleteAdminPart, getAdminParts } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import { listQuery } from '@/utils/listQuery'
+import { adminBack } from '@/utils/adminBack'
+import { MISSING_LABELS, parseMissing } from '@/utils/adminMissing'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useListQuery } from '@/hooks/useListQuery'
 import { useCategoriesStore } from '@/stores/categories'
@@ -21,34 +23,47 @@ const { page, limit } = useListQuery({ remember: true })
 const listPrefs = useListPrefs()
 const confirm = useConfirm()
 
-// the applied search and category filter live in the URL (?q=, ?category=):
+// the applied search, category and "missing data" filter live in the URL
+// (?q=, ?category=, ?missing=):
 // reload, back and a shared link keep them
 const q = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
 const category = computed(() =>
   typeof route.query.category === 'string' ? route.query.category : '',
 )
-const hasFilter = computed(() => !!q.value || !!category.value)
+const missing = computed(() => parseMissing(route.query.missing))
+const hasFilter = computed(() => !!q.value || !!category.value || !!missing.value)
+const missingLabel = computed(() => (missing.value ? MISSING_LABELS[missing.value] : ''))
 
 const categoriesStore = useCategoriesStore()
 const { items: categories } = storeToRefs(categoriesStore)
 onMounted(() => categoriesStore.load())
 const categoryName = computed(() => categories.value.find((c) => c.slug === category.value)?.name)
 
+// opened from the dashboard: "← Dashboard" is shown, and ?from= survives filtering and paging
+const back = computed(() => {
+  const b = adminBack(route.query.from)
+  return b.to === '/admin' ? b : null
+})
+
 // what paging links must carry along
 const extra = computed(() => {
   const params: Record<string, string> = {}
+  if (back.value) params.from = back.value.to
   if (q.value) params.q = q.value
   if (category.value) params.category = category.value
+  if (missing.value) params.missing = missing.value
   return Object.keys(params).length ? params : undefined
 })
 
 // any change of a filter goes back to page 1; replace, not push: typing and picking
 // would otherwise add a history entry each
-function filterTo(next: { q: string; category: string }) {
+function filterTo(next: { q: string; category: string; missing: string }) {
   router.replace({
     query: listQuery(1, limit.value, {
+      ...(back.value && { from: back.value.to }),
       ...(next.q && { q: next.q }),
       ...(next.category && { category: next.category }),
+      ...(next.missing && { missing: next.missing }),
     }),
   })
 }
@@ -69,6 +84,7 @@ async function load() {
     const result = await getAdminParts({
       q: q.value,
       category: category.value,
+      missing: missing.value ?? undefined,
       page: page.value,
       limit: limit.value,
     })
@@ -81,7 +97,7 @@ async function load() {
 }
 
 // reload when a filter, ?page= or ?limit= changes; immediate = first load on mount
-watch([q, category, page, limit], load, { immediate: true })
+watch([q, category, missing, page, limit], load, { immediate: true })
 
 // the input: typing applies after a pause, Enter at once, Esc clears
 const search = ref(q.value)
@@ -91,16 +107,20 @@ function applySearch() {
   clearTimeout(timer)
   const value = search.value.trim()
   if (value === q.value) return
-  filterTo({ q: value, category: category.value })
+  filterTo({ q: value, category: category.value, missing: missing.value ?? '' })
 }
 function onCategory(slug: string) {
-  filterTo({ q: q.value, category: slug })
+  filterTo({ q: q.value, category: slug, missing: missing.value ?? '' })
 }
-// the empty-result button: drops the search and the category together
+// the empty-result button: drops the search, the category and the missing filter together
 function clearFilters() {
   clearTimeout(timer)
   search.value = ''
-  filterTo({ q: '', category: '' })
+  filterTo({ q: '', category: '', missing: '' })
+}
+// the chip's button: only the missing filter
+function clearMissing() {
+  filterTo({ q: q.value, category: category.value, missing: '' })
 }
 // Esc in the input: only the text
 function clearSearch() {
@@ -128,14 +148,15 @@ const range = computed(() => {
   const from = (d.page - 1) * d.pageSize + 1
   const forQuery = q.value ? ` for “${q.value}”` : ''
   const inCategory = categoryName.value ? ` in ${categoryName.value}` : ''
-  return `Showing ${from}–${from + d.items.length - 1} of ${d.total}${forQuery}${inCategory}`
+  const without = missingLabel.value ? ` with ${missingLabel.value}` : ''
+  return `Showing ${from}–${from + d.items.length - 1} of ${d.total}${forQuery}${inCategory}${without}`
 })
 
 function onCreate() {
-  router.push({ name: 'admin-part-new' })
+  router.push({ name: 'admin-part-new', query: { from: route.fullPath } })
 }
 function onEdit(id: number) {
-  router.push({ name: 'admin-part', params: { id } })
+  router.push({ name: 'admin-part', params: { id }, query: { from: route.fullPath } })
 }
 async function onDelete(id: number) {
   const name = data.value?.items.find((p) => p.id === id)?.name
@@ -182,7 +203,10 @@ async function onDelete(id: number) {
 <template>
   <section class="page">
     <header class="toolbar">
-      <h1>Parts</h1>
+      <div class="title">
+        <RouterLink v-if="back" :to="back.to" class="back">← {{ back.label }}</RouterLink>
+        <h1>Parts</h1>
+      </div>
       <button class="btn" type="button" @click="onCreate">+ New part</button>
     </header>
 
@@ -208,6 +232,13 @@ async function onDelete(id: number) {
       </select>
     </form>
 
+    <p v-if="missing" class="chips">
+      <span class="chip active">Missing: {{ missing }}</span>
+      <button class="remove" type="button" :aria-label="`Remove filter: ${missingLabel}`" @click="clearMissing">
+        ✕
+      </button>
+    </p>
+
     <p v-if="deletingError" class="error" role="alert">{{ deletingError }}</p>
 
     <p v-if="loading && !data" class="status">Loading…</p>
@@ -218,7 +249,7 @@ async function onDelete(id: number) {
     <p v-else-if="!data?.items.length" class="status">
       {{ hasFilter ? 'Nothing found' : 'No parts yet' }}{{ q ? ` for “${q}”` : '' }}{{
         categoryName ? ` in ${categoryName}` : ''
-      }}
+      }}{{ missingLabel ? ` with ${missingLabel}` : '' }}
       <button v-if="hasFilter" class="btn" type="button" @click="clearFilters">
         Clear filters
       </button>
@@ -275,6 +306,13 @@ async function onDelete(id: number) {
 </template>
 
 <style scoped>
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+
 .toolbar {
   display: flex;
   align-items: center;

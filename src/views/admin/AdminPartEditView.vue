@@ -4,10 +4,12 @@ import { useRoute } from 'vue-router'
 import { getAdminPart, updateAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
+import { adminBack } from '@/utils/adminBack'
 import PartForm from '@/components/admin/PartForm.vue'
 
 const route = useRoute()
 const id = computed(() => Number(route.params.id))
+const back = computed(() => adminBack(route.query.from))
 
 const part = ref<AdminPart | null>(null)
 const loading = ref(false)
@@ -57,7 +59,7 @@ async function onSave(payload: AdminPartUpdate) {
 <template>
   <section class="page">
     <header class="head">
-      <RouterLink to="/admin/parts" class="back">← Parts</RouterLink>
+      <RouterLink :to="back.to" class="back">← {{ back.label }}</RouterLink>
       <h1 v-if="part && !loading && !notFound && !error">{{ part.name }}</h1>
     </header>
 

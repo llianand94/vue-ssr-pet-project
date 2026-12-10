@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { createAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
+import { adminBack } from '@/utils/adminBack'
 import { emptyPart } from '@/utils/adminPart'
 import type { AdminPartUpdate } from '@/types/part'
 import PartForm from '@/components/admin/PartForm.vue'
 
 const router = useRouter()
+const route = useRoute()
+const back = computed(() => adminBack(route.query.from))
 // created once: a new object on every render would reset the form
 const blank = emptyPart()
 
@@ -22,7 +25,12 @@ async function onCreate(payload: AdminPartUpdate) {
     const created = await createAdminPart(payload)
     // saved: leaving this page must not ask about "unsaved changes"
     partForm.value?.markClean()
-    await router.replace({ name: 'admin-part', params: { id: created.id } })
+    // the new page keeps the way back: Back leads to where "New part" was pressed
+    await router.replace({
+      name: 'admin-part',
+      params: { id: created.id },
+      query: route.query.from ? { from: route.query.from } : {},
+    })
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return
     error.value =
@@ -40,7 +48,7 @@ async function onCreate(payload: AdminPartUpdate) {
 <template>
   <section class="page">
     <header class="head">
-      <RouterLink to="/admin/parts" class="back">← Parts</RouterLink>
+      <RouterLink :to="back.to" class="back">← {{ back.label }}</RouterLink>
       <h1>New part</h1>
     </header>
 

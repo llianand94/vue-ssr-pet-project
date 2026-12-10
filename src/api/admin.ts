@@ -1,3 +1,4 @@
+import type { AdminStats } from "@/types/adminStats";
 import type { PartsPage } from "@/types/catalog";
 import type { AdminPart, AdminPartUpdate, ImportResult } from "@/types/part";
 import { apiCall, ApiError } from "./http";
@@ -9,6 +10,7 @@ import { apiCall, ApiError } from "./http";
 export function getAdminParts(params: {
   q?: string;
   category?: string;
+  missing?: "price" | "numbers" | "specs" | "vehicles";
   page?: number;
   limit?: number;
 }): Promise<PartsPage> {
@@ -61,4 +63,8 @@ export function importParts(file: File): Promise<ImportResult> {
     timeoutMs: 120_000,
     onUnauthorized: "banner",
   });
+}
+
+export function getAdminStats(): Promise<AdminStats> {
+  return apiCall<AdminStats>("/admin/stats", { credentials: "include" });
 }
