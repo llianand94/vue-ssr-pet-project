@@ -74,6 +74,15 @@ const error = ref<string | null>(null)
 const deletingId = ref<number | null>(null)
 const deletingError = ref<string | null>(null)
 
+const busy = ref(false)
+let busyTimer: ReturnType<typeof setTimeout> | undefined
+watch(loading, (isLoading) => {
+  clearTimeout(busyTimer)
+  if (isLoading) busyTimer = setTimeout(() => (busy.value = true), 150)
+  else busy.value = false
+})
+onBeforeUnmount(() => clearTimeout(busyTimer))
+
 // a slow answer to an old request must not replace a newer one
 let lastRequest = 0
 async function load() {
@@ -232,6 +241,9 @@ async function onDelete(id: number) {
       </select>
     </form>
 
+    <!-- a thin moving line under the search: the list below is being refreshed -->
+    <div class="progress" :class="{ on: busy }" :role="busy ? 'progressbar' : undefined" aria-label="Loading"></div>
+
     <p v-if="missing" class="chips">
       <span class="chip active">Missing: {{ missing }}</span>
       <button class="remove" type="button" :aria-label="`Remove filter: ${missingLabel}`" @click="clearMissing">
@@ -241,7 +253,7 @@ async function onDelete(id: number) {
 
     <p v-if="deletingError" class="error" role="alert">{{ deletingError }}</p>
 
-    <p v-if="loading && !data" class="status">Loading…</p>
+    <p v-if="loading && !data" class="status" role="status">Loading…</p>
     <p v-else-if="error" class="status">
       {{ error }}
       <button class="btn" type="button" @click="load">Try again</button>
@@ -256,8 +268,11 @@ async function onDelete(id: number) {
     </p>
 
     <template v-else>
-      <p class="muted">{{ range }}</p>
-      <table class="table" :class="{ stale: loading }">
+      <p class="muted" role="status">
+        <template v-if="busy"><span class="spinner" aria-hidden="true"></span> Updating…</template>
+        <template v-else>{{ range }}</template>
+      </p>
+      <table class="table" :class="{ stale: busy }" :aria-busy="busy">
         <thead>
           <tr>
             <th>Name</th>
@@ -350,7 +365,72 @@ async function onDelete(id: number) {
 }
 
 .table.stale {
-  opacity: 0.6;
+  opacity: 0.5;
+  /* old rows must not be edited or deleted while they are being replaced */
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+/* room for the line is always reserved, so the page does not jump */
+.progress {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.progress.on {
+  background: var(--color-background-mute);
+}
+
+.progress.on::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  border-radius: inherit;
+  background: hsla(160, 100%, 30%, 1);
+  animation: slide 1.1s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 4px;
+  border: 2px solid var(--color-border-hover);
+  border-top-color: hsla(160, 100%, 30%, 1);
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress.on::before {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .spinner {
+    animation: none;
+  }
 }
 
 .table th,
