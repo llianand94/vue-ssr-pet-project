@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
-import { toPayload } from '@/utils/adminPart'
+import { rowsToSpecs, specsProblem, specsToRows, toPayload, MAX_SPECS, MAX_SPEC_NAME, MAX_SPEC_VALUE, type SpecRow } from '@/utils/adminPart'
 import { normalizeNumber } from '@/utils/partNumber'
 import { useConfirm } from '@/hooks/useConfirm'
 import { slugify } from '@/utils/slug'
@@ -32,12 +32,15 @@ onMounted(() => categoriesStore.load())
 const clone = (p: AdminPart): AdminPart => JSON.parse(JSON.stringify(p))
 const form = ref<AdminPart>(clone(props.part))
 const baseline = ref(JSON.stringify(toPayload(props.part)))
+// the specs are edited as rows and copied into form.specs (complete rows only)
+const specRows = ref<SpecRow[]>(specsToRows(props.part.specs))
 
 // the page passed a new part (loaded, or the saved result): start from it
 watch(
   () => props.part,
   (p) => {
     form.value = clone(p)
+    specRows.value = specsToRows(p.specs)
     baseline.value = JSON.stringify(toPayload(p))
   },
 )
@@ -52,8 +55,25 @@ watch(
   },
 )
 
+watch(
+  specRows,
+  (rows) => {
+    form.value.specs = rowsToSpecs(rows)
+  },
+  { deep: true },
+)
+const specError = computed(() => specsProblem(specRows.value))
+function addSpec() {
+  if (specRows.value.length < MAX_SPECS) specRows.value.push({ name: '', value: '' })
+}
+function removeSpec(index: number) {
+  specRows.value.splice(index, 1)
+}
+
 const dirty = computed(() => JSON.stringify(toPayload(form.value)) !== baseline.value)
-const canSave = computed(() => dirty.value && !props.saving && form.value.categoryId > 0)
+const canSave = computed(
+  () => dirty.value && !props.saving && form.value.categoryId > 0 && !specError.value,
+)
 
 // part numbers: add one at a time, duplicates are judged the way the API does
 const newNumber = ref('')
@@ -182,6 +202,46 @@ function onSubmit() {
     </section>
 
     <section class="card section">
+      <h2>Specifications</h2>
+      <p v-if="!specRows.length" class="muted">No specifications yet</p>
+      <!-- .field gives the inputs below the same look as the other fields of the form -->
+      <div v-else class="field">
+        <div class="spec spec-head" aria-hidden="true">
+          <span>Name</span>
+          <span>Value</span>
+        </div>
+        <div v-for="(row, i) in specRows" :key="i" class="spec">
+          <input
+            v-model="row.name"
+            placeholder="Width"
+            :maxlength="MAX_SPEC_NAME"
+            :aria-label="`Specification ${i + 1} name`"
+          />
+          <input
+            v-model="row.value"
+            placeholder="142 mm"
+            :maxlength="MAX_SPEC_VALUE"
+            :aria-label="`Specification ${i + 1} value`"
+          />
+          <button
+            class="remove"
+            type="button"
+            :aria-label="`Remove specification ${i + 1}`"
+            @click="removeSpec(i)"
+          >
+            ×
+          </button>
+        </div>
+        <small v-if="specError" class="hint error" role="alert">{{ specError }}</small>
+      </div>
+      <div>
+        <button class="btn" type="button" :disabled="specRows.length >= MAX_SPECS" @click="addSpec">
+          Add specification
+        </button>
+      </div>
+    </section>
+
+    <section class="card section">
       <h2>Fits vehicles ({{ form.vehicles?.length ?? 0 }})</h2>
       <FitmentEditor :model-value="form.vehicles ?? []" @update:model-value="form.vehicles = $event" />
     </section>
@@ -264,18 +324,39 @@ function onSubmit() {
   gap: var(--space-xs);
 }
 
-.remove {
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  line-height: 1;
-  cursor: pointer;
+.spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: var(--space-sm);
+  align-items: center;
 }
 
-.remove:hover {
-  color: #c0392b;
+.spec-head {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.spec .remove {
+  align-self: stretch;
+}
+
+@media (max-width: 640px) {
+  .spec {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .spec-head {
+    display: none;
+  }
+
+  .spec input:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .spec .remove {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
 
 .add {

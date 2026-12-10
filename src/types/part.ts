@@ -14,6 +14,8 @@ export interface Part {
 }
 export interface PartDetail extends Part {
   partNumbers: string[]
+  // name -> text; {} when there are none
+  specs: Record<string, string>
 }
 
 // body of PATCH /admin/parts/:id; fitment is sent as ids
@@ -25,6 +27,8 @@ export interface AdminPartUpdate {
   price: number | null
   categoryId: number
   partNumbers?: string[]
+  // the whole set; null clears it
+  specs?: Record<string, string> | null
   vehicleIds: number[]
 }
 
@@ -38,7 +42,7 @@ export interface AdminPart {
   // null = price on request
   price: number | null
   categoryId: number
-  specs: Record<string, unknown> | null
+  specs: Record<string, string> | null
   partNumbers: string[]
   vehicles: Vehicle[] | null
 }

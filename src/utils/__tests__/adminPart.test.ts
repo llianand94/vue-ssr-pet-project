@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyPart, toPayload } from "../adminPart";
+import { emptyPart, rowsToSpecs, specsProblem, specsToRows, toPayload } from "../adminPart";
 import type { AdminPart } from "@/types/part";
 
 const part = (patch: Partial<AdminPart> = {}): AdminPart => ({ ...emptyPart(), ...patch });
@@ -28,5 +28,37 @@ describe("toPayload", () => {
   it("is the same for equal content: this is how the form detects unsaved changes", () => {
     expect(JSON.stringify(toPayload(part({ name: "A" })))).toBe(JSON.stringify(toPayload(part({ name: "A" }))));
     expect(JSON.stringify(toPayload(part({ name: "A" })))).not.toBe(JSON.stringify(toPayload(part({ name: "B" }))));
+  });
+});
+
+describe("specs", () => {
+  it("toPayload sends the specs, and null when there are none", () => {
+    expect(toPayload(part({ specs: { width: "142 mm" } })).specs).toEqual({ width: "142 mm" });
+    expect(toPayload(part({ specs: {} })).specs).toBeNull();
+    expect(toPayload(part({ specs: null })).specs).toBeNull();
+  });
+
+  it("rowsToSpecs keeps complete rows only, trimmed", () => {
+    expect(
+      rowsToSpecs([
+        { name: " Width ", value: " 142 mm " },
+        { name: "Half", value: "" },
+        { name: "", value: "" },
+      ]),
+    ).toEqual({ Width: "142 mm" });
+    expect(rowsToSpecs([{ name: "", value: "" }])).toBeNull();
+  });
+
+  it("specsToRows turns the stored object into rows", () => {
+    expect(specsToRows({ width: "142 mm" })).toEqual([{ name: "width", value: "142 mm" }]);
+    expect(specsToRows(null)).toEqual([]);
+  });
+
+  it("specsProblem blocks half-filled rows and repeated names, but not blank rows", () => {
+    expect(specsProblem([{ name: "", value: "" }])).toBeNull();
+    expect(specsProblem([{ name: "Width", value: "1" }, { name: "Height", value: "2" }])).toBeNull();
+    expect(specsProblem([{ name: "Width", value: "" }])).toMatch(/both/);
+    expect(specsProblem([{ name: "", value: "1" }])).toMatch(/both/);
+    expect(specsProblem([{ name: "Width", value: "1" }, { name: " width ", value: "2" }])).toMatch(/twice/);
   });
 });

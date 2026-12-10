@@ -32,6 +32,9 @@ const backLabel = computed(() => {
 })
 
 // the first part number; '' when the part has none (then no brackets in the title, no mpn)
+// [name, value] pairs in the order the API sent them
+const specs = computed(() => Object.entries(part.value?.specs ?? {}))
+
 const mpn = computed(() => part.value?.partNumber ?? '')
 
 useSeoMeta({
@@ -66,6 +69,13 @@ const jsonLd = computed(() => {
     // no numbers: the field is left out instead of an empty "mpn"
     ...(mpn.value ? { mpn: mpn.value } : {}),
     brand: { '@type': 'Brand', name: p.brand },
+    ...(specs.value.length && {
+      additionalProperty: specs.value.map(([name, value]) => ({
+        '@type': 'PropertyValue',
+        name,
+        value,
+      })),
+    }),
     url: canonical.value,
     // price null means "on request": no offer is published
     ...(p.price !== null && {
@@ -131,6 +141,15 @@ watch(slug, (value) => store.fetchPart(value))
           </p>
         </aside>
       </article>
+      <section v-if="specs.length" class="card specs">
+        <h2>Specifications</h2>
+        <dl>
+          <div v-for="[name, value] in specs" :key="name" class="row">
+            <dt class="muted">{{ name }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        </dl>
+      </section>
     </template>
     <NotFound v-else title="Part not found" text="This part does not exist or is no longer in the catalog."
       :path="route.path" />
@@ -138,6 +157,25 @@ watch(slug, (value) => store.fetchPart(value))
 </template>
 
 <style scoped>
+.specs {
+  margin-top: var(--space-lg);
+}
+
+.specs dl {
+  margin: var(--space-sm) 0 0;
+}
+
+.specs .row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 2fr;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.specs dd {
+  margin: 0;
+}
 
 .product {
   display: flex;
