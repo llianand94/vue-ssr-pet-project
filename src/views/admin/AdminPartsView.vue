@@ -286,15 +286,6 @@ async function onDelete(id: number) {
   gap: var(--space-sm);
 }
 
-.search select {
-  padding: 10px 12px;
-  border: 1px solid var(--color-border-hover);
-  border-radius: 8px;
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-background);
-}
-
 .search input {
   flex: 1;
   min-width: 0;
