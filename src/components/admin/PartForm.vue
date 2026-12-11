@@ -2,8 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import type { AdminPart, AdminPartUpdate } from '@/types/part'
-import { rowsToSpecs, specsProblem, specsToRows, toPayload, MAX_SPECS, MAX_SPEC_NAME, MAX_SPEC_VALUE, type SpecRow } from '@/utils/adminPart'
+import type { AdminPart, AdminPartPatch, AdminPartUpdate } from '@/types/part'
+import { changedFields, rowsToSpecs, specsProblem, specsToRows, toPayload, MAX_SPECS, MAX_SPEC_NAME, MAX_SPEC_VALUE, type SpecRow } from '@/utils/adminPart'
 import { normalizeNumber } from '@/utils/partNumber'
 import { useConfirm } from '@/hooks/useConfirm'
 import { slugify } from '@/utils/slug'
@@ -23,7 +23,8 @@ const props = withDefaults(
   }>(),
   { submitLabel: 'Save changes', readonly: false },
 )
-const emit = defineEmits<{ submit: [payload: AdminPartUpdate] }>()
+// the whole part (for creating) and only what changed since the last save (for updating)
+const emit = defineEmits<{ submit: [payload: AdminPartUpdate, changes: AdminPartPatch] }>()
 
 const categoriesStore = useCategoriesStore()
 const { items: categories } = storeToRefs(categoriesStore)
@@ -124,7 +125,9 @@ function markClean() {
 defineExpose({ markClean })
 
 function onSubmit() {
-  if (canSave.value) emit('submit', toPayload(form.value))
+  if (!canSave.value) return
+  const payload = toPayload(form.value)
+  emit('submit', payload, changedFields(payload, JSON.parse(baseline.value) as AdminPartUpdate))
 }
 </script>
 

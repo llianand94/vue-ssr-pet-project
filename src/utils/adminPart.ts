@@ -1,4 +1,4 @@
-import type { AdminPart, AdminPartUpdate } from "@/types/part";
+import type { AdminPart, AdminPartPatch, AdminPartUpdate } from "@/types/part";
 
 // a blank part for the "new part" form
 export const emptyPart = (): AdminPart => ({
@@ -30,6 +30,16 @@ export function toPayload(f: AdminPart): AdminPartUpdate {
     specs: f.specs && Object.keys(f.specs).length ? f.specs : null,
     vehicleIds: (f.vehicles ?? []).map((v) => v.id).sort((a, b) => a - b),
   };
+}
+
+// the fields of `current` that differ from the `saved` state: what a PATCH needs to send.
+// A set (part numbers, vehicles, specs) that changed is returned whole, because the API replaces it
+export function changedFields(current: AdminPartUpdate, saved: AdminPartUpdate): AdminPartPatch {
+  const changes: Record<string, unknown> = {};
+  for (const key of Object.keys(current) as (keyof AdminPartUpdate)[]) {
+    if (JSON.stringify(current[key]) !== JSON.stringify(saved[key])) changes[key] = current[key];
+  }
+  return changes as AdminPartPatch;
 }
 
 // specs are edited as rows: a name can be renamed, and half-typed rows can exist

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getAdminPart, updateAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
-import type { AdminPart, AdminPartUpdate } from '@/types/part'
+import type { AdminPart, AdminPartPatch } from '@/types/part'
 import { adminBack } from '@/utils/adminBack'
 import PartForm from '@/components/admin/PartForm.vue'
 import { useToast } from '@/hooks/useToast'
@@ -49,15 +49,16 @@ const saving = ref(false)
 const saved = ref(false)
 const saveError = ref<string | null>(null)
 
-async function onSave(payload: AdminPartUpdate) {
+// the form passes the whole part first and the changes second: only the changes are sent
+async function onSave(_payload: unknown, changes: AdminPartPatch) {
   saving.value = true
   saved.value = false
   saveError.value = null
   try {
-    await updateAdminPart(id.value, payload)
+    await updateAdminPart(id.value, changes)
     // the form already shows what was sent: it is the saved state now
     partForm.value?.markClean()
-    if (payload.name) title.value = payload.name
+    if (changes.name) title.value = changes.name
     saved.value = true
     toast.success('Changes saved')
   } catch (e) {

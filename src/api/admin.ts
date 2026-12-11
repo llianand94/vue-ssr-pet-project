@@ -1,6 +1,6 @@
 import type { AdminStats } from "@/types/adminStats";
 import type { PartsPage } from "@/types/catalog";
-import type { AdminPart, AdminPartUpdate, ImportResult } from "@/types/part";
+import type { AdminPart, AdminPartPatch, AdminPartUpdate, ImportResult } from "@/types/part";
 import { apiCall, ApiError } from "./http";
 
 // admin requests carry the session cookie; public ones do not
@@ -26,8 +26,8 @@ export async function getAdminPart(id: number): Promise<AdminPart | null> {
   }
 }
 
-// the API answers 204: the form already holds what was saved
-export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<void> {
+// body: only the changed fields. The API answers 204: the form already holds what was saved
+export function updateAdminPart(id: number, body: AdminPartPatch): Promise<void> {
   return apiCall<void>(`/admin/parts/${id}`, {
     method: "PATCH",
     body,

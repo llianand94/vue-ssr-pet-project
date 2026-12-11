@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyPart, rowsToSpecs, specsProblem, specsToRows, toPayload } from "../adminPart";
+import { changedFields, emptyPart, rowsToSpecs, specsProblem, specsToRows, toPayload } from "../adminPart";
 import type { AdminPart } from "@/types/part";
 
 const part = (patch: Partial<AdminPart> = {}): AdminPart => ({ ...emptyPart(), ...patch });
@@ -28,6 +28,45 @@ describe("toPayload", () => {
   it("is the same for equal content: this is how the form detects unsaved changes", () => {
     expect(JSON.stringify(toPayload(part({ name: "A" })))).toBe(JSON.stringify(toPayload(part({ name: "A" }))));
     expect(JSON.stringify(toPayload(part({ name: "A" })))).not.toBe(JSON.stringify(toPayload(part({ name: "B" }))));
+  });
+});
+
+describe("changedFields", () => {
+  const saved = toPayload(
+    part({
+      name: "Oil filter",
+      price: 10,
+      categoryId: 2,
+      partNumbers: ["W 712"],
+      specs: { width: "10 mm" },
+      vehicles: [{ id: 1 }, { id: 2 }] as AdminPart["vehicles"],
+    }),
+  );
+
+  it("is empty when nothing changed", () => {
+    expect(changedFields({ ...saved }, saved)).toEqual({});
+  });
+
+  it("returns only the fields that differ", () => {
+    expect(changedFields({ ...saved, name: "Air filter", price: 12 }, saved)).toEqual({
+      name: "Air filter",
+      price: 12,
+    });
+  });
+
+  it("sends a changed set whole, not the difference", () => {
+    const changes = changedFields({ ...saved, partNumbers: ["W 712", "HU 7008"], vehicleIds: [1, 2, 3] }, saved);
+    expect(changes).toEqual({ partNumbers: ["W 712", "HU 7008"], vehicleIds: [1, 2, 3] });
+  });
+
+  it("keeps a cleared value: null price and an emptied set are changes", () => {
+    const changes = changedFields({ ...saved, price: null, specs: null, partNumbers: [], vehicleIds: [] }, saved);
+    expect(changes).toEqual({ price: null, specs: null, partNumbers: [], vehicleIds: [] });
+  });
+
+  it("does not see the same content as a change", () => {
+    const copy = JSON.parse(JSON.stringify(saved));
+    expect(changedFields(copy, saved)).toEqual({});
   });
 });
 

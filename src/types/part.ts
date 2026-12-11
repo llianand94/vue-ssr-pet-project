@@ -32,6 +32,9 @@ export interface AdminPartUpdate {
   vehicleIds: number[]
 }
 
+// PATCH sends only the fields that changed; a changed set (numbers, vehicles, specs) is still whole
+export type AdminPartPatch = Partial<AdminPartUpdate>
+
 // GET /admin/parts/:id
 export interface AdminPart {
   id: number
