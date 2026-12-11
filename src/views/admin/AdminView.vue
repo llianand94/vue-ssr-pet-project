@@ -363,7 +363,7 @@ onMounted(load)
   font-variant-numeric: tabular-nums;
 }
 
-/* a placeholder: the real text is kept (it gives the size) but not shown */
+/* the placeholders (.sk) are global; the block only has to keep them out of reach */
 .loading {
   display: flex;
   flex-direction: column;
@@ -373,28 +373,9 @@ onMounted(load)
   user-select: none;
 }
 
-.sk {
-  border-radius: 4px;
-  color: transparent;
-  background: var(--color-background-mute);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
 .tile-badge.sk {
   /* the real badge is a pill with a tint; here it is one grey pill */
   border-radius: 999px;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sk {
-    animation: none;
-  }
 }
 
 @media (max-width: 600px) {

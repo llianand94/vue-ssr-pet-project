@@ -36,7 +36,16 @@ const busy = useBusy(() => props.loading)
     <LoadingLine busy />
     <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> Loading…</p>
     <ul class="parts" aria-hidden="true">
-      <li v-for="n in 4" :key="n" class="part skeleton"></li>
+      <!-- the markup of a real row, so a placeholder is exactly as tall as the part will be -->
+      <li v-for="n in 4" :key="n" class="skeleton">
+        <div class="part">
+          <span class="info">
+            <span class="name"><span class="sk">Part name of a usual length</span></span>
+            <span class="muted"><span class="sk">Brand · 0 000 000 000</span></span>
+          </span>
+          <span class="price"><span class="sk">00.00 €</span></span>
+        </div>
+      </li>
     </ul>
   </div>
   <p v-else-if="error" class="status">{{ UNAVAILABLE_TEXT }}<button class="btn" type="button" @click="emit('retry')">Try again</button></p>
@@ -116,22 +125,7 @@ const busy = useBusy(() => props.loading)
 }
 
 .skeleton {
-  height: 66px;
   pointer-events: none;
-  background: var(--color-background-soft);
-  animation: pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
 }
 
 .footer {

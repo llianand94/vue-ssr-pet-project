@@ -368,3 +368,23 @@ select:disabled {
   pointer-events: none;
   transition: opacity 0.2s;
 }
+
+/* a placeholder while content loads: the real text is kept (it gives the size) but not shown */
+.sk {
+  border-radius: 4px;
+  color: transparent;
+  background: var(--color-background-mute);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}
