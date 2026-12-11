@@ -2,9 +2,11 @@ import fs from "node:fs/promises";
 import express, { type RequestHandler } from "express";
 import type { RenderResult } from './src/types/ssr'
 import { renderErrorPage } from './src/config/errorPage'
+import { createProxyMiddleware } from "http-proxy-middleware";
 
 const isProd = process.env.NODE_ENV === "production";
 const port = Number(process.env.PORT) || 5173;
+const apiTarget = process.env.API_PROXY_TARGET;
 
 // Shape of src/entry-server.ts. Declared here, not imported: importing src/ would pull
 // the app into the Node tsconfig, which has no "@" alias.
@@ -56,6 +58,14 @@ function stateScript(state: unknown) {
 
 const runtime = await (isProd ? createProdRuntime() : createDevRuntime());
 const app = express();
+if (apiTarget) {
+  app.use(createProxyMiddleware({
+    target: apiTarget,
+    pathFilter: "/api",
+    changeOrigin: true,
+    xfwd: true,
+  }))
+}
 app.use(runtime.middleware);
 
 // text files built from data, not static files; they go before the page renderer
