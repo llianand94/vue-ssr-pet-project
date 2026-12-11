@@ -27,6 +27,10 @@ const ssrContext = import.meta.env.SSR
 const category = computed(() =>
   route.params.category ? String(route.params.category) : undefined,
 )
+// the store may still hold another category's or vehicle's list: it is not shown (loader instead)
+const current = computed(() =>
+  store.isFor({ category: category.value, make: vehicle.value?.make, model: vehicle.value?.model }),
+)
 const { items: categories, error } = storeToRefs(useCategoriesStore())
 const unknownCategory = computed(
   () => !error.value && !!category.value && !categories.value.some((c) => c.slug === category.value),
@@ -120,8 +124,8 @@ watch([category, vehicle, page, limit], load)
     </div>
 
     <p v-if="unknownCategory" class="status">There is no such category.</p>
-    <PartsResults v-else :items="store.items" :total="store.total" :page="store.page" :page-size="store.pageSize"
-      :loading="store.loading" :error="store.error" :extra="extra"
+    <PartsResults v-else :items="current ? store.items : []" :total="current ? store.total : 0" :page="store.page"
+      :page-size="store.pageSize" :loading="store.loading || !current" :error="store.error" :extra="extra"
       :empty-text="vehicle ? 'No parts in this category for the chosen vehicle' : undefined" 
       @retry="load" />
   </section>

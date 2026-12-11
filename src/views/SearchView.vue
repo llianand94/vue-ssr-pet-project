@@ -22,6 +22,10 @@ const ssrContext = import.meta.env.SSR
   : undefined
 
 const q = computed(() => String(route.query.q ?? '').trim())
+// the store may still hold the results of another query or vehicle: they are not shown (loader instead)
+const current = computed(() =>
+  store.isFor({ q: q.value, make: vehicle.value?.make, model: vehicle.value?.model }),
+)
 
 useSeoMeta({
   title: () => (q.value ? `Search: ${q.value}` : 'Search'),
@@ -78,11 +82,11 @@ watch([q, vehicle, page, limit], load)
     <p v-if="!q" class="status">Type a part number or name</p>
     <PartsResults
       v-else
-      :items="store.items"
-      :total="store.total"
+      :items="current ? store.items : []"
+      :total="current ? store.total : 0"
       :page="store.page"
       :page-size="store.pageSize"
-      :loading="store.loading"
+      :loading="store.loading || !current"
       :error="store.error"
       :extra="{ q, ...extra }"
       :highlight="q"

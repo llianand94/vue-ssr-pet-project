@@ -30,6 +30,10 @@ const name = computed(() => {
   return v ? `${v.make} ${v.model}` : `${make.value} ${model.value}`
 })
 
+// the store may still hold the list of another vehicle or category (and the vehicle itself
+// is fetched first): such a list is not shown, the page shows the loader instead
+const current = computed(() => store.isFor({ make: make.value, model: model.value }))
+
 const years = (from: number, to: number | null) => `${from}–${to ?? 'now'}`
 
 useSeoMeta({
@@ -83,11 +87,11 @@ watch([make, model, page, limit], load)
         </li>
       </ul>
       <PartsResults
-        :items="store.items"
-        :total="store.total"
+        :items="current ? store.items : []"
+        :total="current ? store.total : 0"
         :page="store.page"
         :page-size="store.pageSize"
-        :loading="store.loading"
+        :loading="store.loading || !current"
         :error="store.error"
         @retry="load"
         empty-text="No parts for this vehicle yet"
