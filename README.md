@@ -4,6 +4,13 @@ Web client for an auto parts catalog: browse by category, pick your vehicle, sea
 
 **Stack:** Vue 3 (`<script setup>`, TypeScript), Vue Router, Pinia, Vite, Express (SSR), Unhead, Vitest.
 
+## Live demo
+
+- Demo: https://vue-ssr-pet-project.onrender.com/
+- The demo runs on Render and uses the deployed parts-api as its backend. The first load after a pause can take a while, because the free instance has to wake up.
+- The API's database runs on TiDB Cloud.
+- The admin (`/admin`) can be opened with a read-only demo account: it is configured with `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, and the login page fills it in. It can look at everything and change nothing.
+
 ## Features
 
 - **Server-side rendering** of the public pages: canonical URLs, meta tags, JSON-LD (`Product`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`.
@@ -33,6 +40,14 @@ npm run dev            # http://localhost:5173
 | `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD` | Optional. A public read-only demo account (role `DEMO` in the API), offered on the admin login page. They end up in the browser bundle: never the real admin |
 
 `PORT` changes the server port (default 5173).
+
+Production variables of the server (set in the host's dashboard, not in `.env`):
+
+| Variable           | Description                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `API_PROXY_TARGET` | Origin of the API without `/api` and without a trailing slash. When set, the server proxies `/api` to it     |
+
+On Render the API and this site are two `onrender.com` subdomains, which browsers treat as different sites, so the API's `SameSite=Lax` login cookie would not be sent from the page. With `API_PROXY_TARGET` set, `VITE_API_URL` is this site's own `/api` (for example `https://vue-ssr-pet-project.onrender.com/api`), the browser talks to one site, and the cookie works. `VITE_*` values are baked in at build time: change them, then rebuild without the build cache. Build command `npm install --include=dev && npm run build-only`, start command `npm start`.
 
 ## Scripts
 
