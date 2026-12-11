@@ -26,7 +26,14 @@ async function logout() {
       <span v-if="auth.readOnly" class="demo-badge" title="This account can look but not change">Demo · read-only</span>
       <!-- plain link: the public site is server-rendered, so load it from the server -->
       <a href="/">View site</a>
-      <button class="logout" type="button" @click="logout">Logout</button>
+      <button class="logout" type="button" @click="logout">
+        <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <path d="M16 17l5-5-5-5" />
+          <path d="M21 12H9" />
+        </svg>
+        Logout
+      </button>
     </nav>
   </header>
 </template>
@@ -87,12 +94,22 @@ async function logout() {
 }
 
 .main-nav .logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: var(--space-sm);
   padding: 4px 14px;
-  border: 1px solid transparent;
+  border: 1px solid var(--color-border-hover);
   border-radius: 999px;
   color: var(--color-text);
   background: none;
+  font: inherit;
   cursor: pointer;
+}
+
+.main-nav .logout:focus-visible {
+  outline: 2px solid #c0392b;
+  outline-offset: 2px;
 }
 
 .main-nav a.router-link-active {
@@ -106,7 +123,9 @@ async function logout() {
   }
 
   .main-nav .logout:hover {
-    border-color: var(--color-border-hover);
+    border-color: #c0392b;
+    color: #c0392b;
+    background: rgba(192, 57, 43, 0.08);
   }
 
   .brand:hover {
