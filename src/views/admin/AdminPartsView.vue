@@ -13,6 +13,7 @@ import { useListQuery } from '@/hooks/useListQuery'
 import { useCategoriesStore } from '@/stores/categories'
 import { useListPrefs } from '@/stores/listPrefs'
 import type { PartsPage } from '@/types/catalog'
+import { useToast } from '@/hooks/useToast'
 import { useBusy } from '@/hooks/useBusy'
 import Highlight from '@/ui/Highlight.vue'
 import LoadingLine from '@/ui/LoadingLine.vue'
@@ -26,6 +27,7 @@ const router = useRouter()
 const { page, limit } = useListQuery({ remember: true })
 const listPrefs = useListPrefs()
 const confirm = useConfirm()
+const toast = useToast()
 
 // the applied search, category and "missing data" filter live in the URL
 // (?q=, ?category=, ?missing=):
@@ -198,6 +200,7 @@ async function onDelete(id: number) {
     }
   }
   deletingId.value = null
+  toast.success(name ? `“${name}” deleted` : 'Part deleted')
   if (lastOnPage) {
     // the page would be empty: the previous one is loaded by the watch above
     router.replace({ query: listQuery(page.value - 1, limit.value, extra.value) })

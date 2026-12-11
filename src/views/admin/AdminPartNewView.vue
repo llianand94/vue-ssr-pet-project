@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createAdminPart } from '@/api/admin'
 import { ApiError } from '@/api/http'
+import { useToast } from '@/hooks/useToast'
 import { adminBack } from '@/utils/adminBack'
 import { emptyPart } from '@/utils/adminPart'
 import type { AdminPartUpdate } from '@/types/part'
@@ -10,6 +11,7 @@ import PartForm from '@/components/admin/PartForm.vue'
 
 const router = useRouter()
 const route = useRoute()
+const toast = useToast()
 const back = computed(() => adminBack(route.query.from))
 // created once: a new object on every render would reset the form
 const blank = emptyPart()
@@ -25,6 +27,7 @@ async function onCreate(payload: AdminPartUpdate) {
     const created = await createAdminPart(payload)
     // saved: leaving this page must not ask about "unsaved changes"
     partForm.value?.markClean()
+    toast.success('Part created')
     // the new page keeps the way back: Back leads to where "New part" was pressed
     await router.replace({
       name: 'admin-part',

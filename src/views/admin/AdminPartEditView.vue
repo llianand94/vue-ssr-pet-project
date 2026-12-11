@@ -6,12 +6,14 @@ import { ApiError } from '@/api/http'
 import type { AdminPart, AdminPartUpdate } from '@/types/part'
 import { adminBack } from '@/utils/adminBack'
 import PartForm from '@/components/admin/PartForm.vue'
+import { useToast } from '@/hooks/useToast'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const auth = useAuthStore()
 const id = computed(() => Number(route.params.id))
 const back = computed(() => adminBack(route.query.from))
+const toast = useToast()
 
 const part = ref<AdminPart | null>(null)
 const partForm = ref<InstanceType<typeof PartForm> | null>(null)
@@ -57,6 +59,7 @@ async function onSave(payload: AdminPartUpdate) {
     partForm.value?.markClean()
     if (payload.name) title.value = payload.name
     saved.value = true
+    toast.success('Changes saved')
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return
     saveError.value =
