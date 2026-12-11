@@ -3,10 +3,6 @@ import MyVehicle from '@/components/MyVehicle.vue'
 
 // shortcuts for manual testing; `import.meta.env.DEV` is false in a production
 const isDev = import.meta.env.DEV
-const DEV_LINKS = [
-  { to: '/part/brake-pads-bosch', label: 'Existed part' },
-  { to: '/dasdasd/brake-broken-route', label: 'Path to 404' },
-]
 </script>
 
 <template>
@@ -22,10 +18,7 @@ const DEV_LINKS = [
       <RouterLink to="/search">Search</RouterLink>
       <template v-if="isDev">
         <!-- plain link: /admin is a separate (non-SSR) shell, so load it from the server -->
-        <a href="/admin" class="dev">Admin</a>
-        <RouterLink v-for="l in DEV_LINKS" :key="l.to" :to="l.to" class="dev">
-          {{ l.label }}
-        </RouterLink>
+        <a href="/admin" class="dev">Admin Dashboard</a>
       </template>
     </nav>
   </header>

@@ -14,6 +14,8 @@ export interface Part {
 }
 export interface PartDetail extends Part {
   partNumbers: string[]
+  // the vehicles the part fits; [] when none are linked
+  vehicles: Vehicle[]
   // name -> text; {} when there are none
   specs: Record<string, string>
 }

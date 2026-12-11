@@ -4,6 +4,9 @@ import { useHead, useSeoMeta } from '@unhead/vue';
 import { absoluteUrl } from '@/config/site';
 import Breadcrumbs from '@/ui/Breadcrumbs.vue';
 import NotFound from '@/components/NotFound.vue';
+import PartFitment from '@/components/PartFitment.vue';
+import RelatedParts from '@/components/RelatedParts.vue';
+import { useMyVehicleStore } from '@/stores/myVehicle';
 import { safeLocalPath } from '@/utils/safePath';
 import { breadcrumbJsonLd, type Crumb } from '@/utils/breadcrumbs';
 import { computed, onMounted, onServerPrefetch, watch, useSSRContext } from 'vue';
@@ -25,6 +28,15 @@ const slug = computed(() => String(route.params.slug))
 const part = computed(() => store.partBySlug(slug.value))
 const { items: categories } = storeToRefs(useCategoriesStore())
 const category = computed(() => categories.value.find((c) => c.slug === part.value?.categorySlug))
+
+// the visitor's own vehicle (cookie): does this part fit it? Said only when the part lists vehicles
+const mine = useMyVehicleStore()
+const fit = computed(() => {
+  if (!mine.make || !mine.model || !part.value?.vehicles.length) return null
+  const fits = part.value.vehicles.some((v) => v.makeSlug === mine.make && v.modelSlug === mine.model)
+  return { fits, label: mine.label }
+})
+const related = computed(() => store.related[slug.value] ?? [])
 
 const backLabel = computed(() => {
   const fromList = backTo.value?.startsWith('/search') || backTo.value?.startsWith('/vehicle')
@@ -100,17 +112,27 @@ useHead(() => ({
 }))
 
 // server: data is loaded before rendering and goes into window.__PINIA__
+// the part is shown first; "more in this category" follows
+const loadRelated = () => (part.value ? store.fetchRelated(part.value) : undefined)
+
 onServerPrefetch(async () => {
   await store.fetchPart(slug.value)
+  await loadRelated()
   if (ssrContext) {
     if (store.error) ssrContext.unavailable = true
     else if (!part.value) ssrContext.notFound = true
   }
 })
 // browser: the store skips the request if the server already loaded it
-onMounted(() => store.fetchPart(slug.value))
+onMounted(async () => {
+  await store.fetchPart(slug.value)
+  await loadRelated()
+})
 // browser: navigating between parts reuses this component
-watch(slug, (value) => store.fetchPart(value))
+watch(slug, async (value) => {
+  await store.fetchPart(value)
+  await loadRelated()
+})
 </script>
 
 <template>
@@ -127,6 +149,9 @@ watch(slug, (value) => store.fetchPart(value))
     <template v-else-if="part">
       <article class="card product">
         <div class="main">
+          <p v-if="category" class="chips">
+            <RouterLink :to="`/catalog/${category.slug}`" class="chip">{{ category.name }}</RouterLink>
+          </p>
           <p class="muted brand">{{ part.brand }}</p>
           <h1>{{ part.name }}</h1>
           <p v-if="part.partNumbers.length" class="chips">
@@ -134,6 +159,9 @@ watch(slug, (value) => store.fetchPart(value))
             <span v-for="n in part.partNumbers" :key="n" class="chip">{{ n }}</span>
           </p>
           <p>{{ part.description }}</p>
+          <p v-if="fit" class="fit" :class="fit.fits ? 'yes' : 'no'" role="status">
+            {{ fit.fits ? `✓ Fits your ${fit.label}` : `Not listed for your ${fit.label}` }}
+          </p>
         </div>
         <aside class="buy">
           <p class="price" :class="{ muted: part.price === null }">
@@ -141,6 +169,7 @@ watch(slug, (value) => store.fetchPart(value))
           </p>
         </aside>
       </article>
+      <PartFitment :vehicles="part.vehicles" :mine="{ make: mine.make, model: mine.model }" />
       <section v-if="specs.length" class="card specs">
         <h2>Specifications</h2>
         <dl>
@@ -150,6 +179,7 @@ watch(slug, (value) => store.fetchPart(value))
           </div>
         </dl>
       </section>
+      <RelatedParts :parts="related" :title="`More in ${category?.name ?? 'this category'}`" />
     </template>
     <NotFound v-else title="Part not found" text="This part does not exist or is no longer in the catalog."
       :path="route.path" />
@@ -157,8 +187,22 @@ watch(slug, (value) => store.fetchPart(value))
 </template>
 
 <style scoped>
-.specs {
-  margin-top: var(--space-lg);
+.fit {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.fit.yes {
+  color: hsla(160, 100%, 25%, 1);
+  background: hsla(160, 100%, 37%, 0.14);
+}
+
+.fit.no {
+  color: var(--color-text-muted);
+  background: var(--color-background-mute);
 }
 
 .specs dl {
