@@ -26,8 +26,9 @@ export async function getAdminPart(id: number): Promise<AdminPart | null> {
   }
 }
 
-export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<AdminPart> {
-  return apiCall<AdminPart>(`/admin/parts/${id}`, {
+// the API answers 204: the form already holds what was saved
+export function updateAdminPart(id: number, body: AdminPartUpdate): Promise<void> {
+  return apiCall<void>(`/admin/parts/${id}`, {
     method: "PATCH",
     body,
     credentials: "include",

@@ -14,6 +14,9 @@ const id = computed(() => Number(route.params.id))
 const back = computed(() => adminBack(route.query.from))
 
 const part = ref<AdminPart | null>(null)
+const partForm = ref<InstanceType<typeof PartForm> | null>(null)
+// the heading follows the saved name: the form keeps its own copy of the part
+const title = ref('')
 const loading = ref(false)
 const error = ref<string | null>(null)
 const notFound = ref(false)
@@ -25,7 +28,10 @@ async function load() {
   try {
     const found = await getAdminPart(id.value)
     if (!found) notFound.value = true
-    else part.value = found
+    else {
+      part.value = found
+      title.value = found.name
+    }
   } catch (e) {
     // an expired session: the API client is already sending us to the login page
     if (e instanceof ApiError && e.status === 401) return
@@ -46,7 +52,10 @@ async function onSave(payload: AdminPartUpdate) {
   saved.value = false
   saveError.value = null
   try {
-    part.value = await updateAdminPart(id.value, payload)
+    await updateAdminPart(id.value, payload)
+    // the form already shows what was sent: it is the saved state now
+    partForm.value?.markClean()
+    if (payload.name) title.value = payload.name
     saved.value = true
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) return
@@ -62,7 +71,7 @@ async function onSave(payload: AdminPartUpdate) {
   <section class="page">
     <header class="head">
       <RouterLink :to="back.to" class="back">← {{ back.label }}</RouterLink>
-      <h1 v-if="part && !loading && !notFound && !error">{{ part.name }}</h1>
+      <h1 v-if="part && !loading && !notFound && !error">{{ title }}</h1>
     </header>
 
     <p v-if="loading" class="status">Loading…</p>
@@ -74,6 +83,7 @@ async function onSave(payload: AdminPartUpdate) {
 
     <template v-else-if="part">
       <PartForm
+        ref="partForm"
         :part="part"
         :saving="saving"
         :saved="saved"
