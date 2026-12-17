@@ -1,0 +1,55 @@
+name: Lighthouse
+
+# Manual only: a run takes minutes and the numbers move a little between runs.
+# It measures the app built on the runner (production build, no Render cold start of the web
+# service); the data comes from the deployed parts-api, which is warmed up first.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mobile, desktop]
+    env:
+      # repository variable (Settings -> Secrets and variables -> Actions -> Variables):
+      # the API base URL including /api, for example https://your-api.onrender.com/api
+      VITE_API_URL: ${{ vars.PARTS_API_URL }}
+      VITE_SITE_URL: http://localhost:4173
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Wake up the API
+        # a free Render instance sleeps; the first answer can take a minute or more
+        run: |
+          test -n "$VITE_API_URL" || { echo "Set the repository variable PARTS_API_URL"; exit 1; }
+          curl -fsS --retry 10 --retry-delay 15 --retry-all-errors --max-time 120 \
+            "$VITE_API_URL/categories" -o /dev/null
+          # a second request: the database may have been asleep too
+          curl -fsS --max-time 60 "$VITE_API_URL/categories" -o /dev/null
+
+      - name: Build
+        run: npm run build-only
+
+      - name: Lighthouse (${{ matrix.profile }})
+        run: npx --yes @lhci/cli@0.17.0 autorun --config=lighthouserc.${{ matrix.profile }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.profile }}
+          path: .lighthouseci/${{ matrix.profile }}
+          if-no-files-found: ignore
