@@ -11,6 +11,22 @@ Web client for an auto parts catalog: browse by category, pick your vehicle, sea
 - The API's database runs on TiDB Cloud.
 - The admin (`/admin`) can be opened with a read-only demo account: it is configured with `VITE_DEMO_EMAIL` / `VITE_DEMO_PASSWORD`, and the login page fills it in. It can look at everything and change nothing.
 
+## Performance
+
+Measured with Lighthouse (median of 5 runs per page and profile, lab data, not real users).
+
+| Page | Before (live demo, mobile) | After (production build, mobile) |
+|---|---|---|
+| `/` | Perf 99 · A11y 96 · SEO 91 | Perf 100 · A11y 100 · SEO 100 |
+| `/catalog` | Perf 99 · A11y 92 · SEO 100 | Perf 99 · A11y 100 · SEO 100 |
+| `/part/…` | Perf 99 · A11y 95 · SEO 100 | Perf 100 · A11y 100 · SEO 100 |
+
+- Best Practices is 100 everywhere and CLS is 0. The first paint on mobile is about 0.75 s (about 1.1 s on the live demo, with Render in between).
+- What the first run found and what was fixed: no meta description on the home page, text and link colors below the 4.5:1 contrast, and an `aria-label` on a `div` without a role.
+- The largest remaining cost is the server response time (about 1 to 1.8 s): the page waits for the remote API. The client side is not the bottleneck.
+- The two columns are measured in different places (the live demo before the fixes, a local production build after them), so compare them as a trend, not to the point.
+- Repeat it: the manual **Lighthouse** workflow (GitHub Actions) builds the app, warms the API up and runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) for the mobile and desktop profiles (`lighthouserc.*.json`, minimum score 0.95 for accessibility, best practices and SEO). It needs the repository variable `PARTS_API_URL` (the API base URL including `/api`).
+
 ## Features
 
 - **Server-side rendering** of the public pages: canonical URLs, meta tags, JSON-LD (`Product`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`.
