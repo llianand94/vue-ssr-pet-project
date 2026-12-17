@@ -5,7 +5,7 @@ defineProps<{ busy: boolean }>()
 </script>
 
 <template>
-  <div class="progress" :class="{ on: busy }" :role="busy ? 'progressbar' : undefined" aria-label="Loading"></div>
+  <div class="progress" :class="{ on: busy }" :role="busy ? 'progressbar' : undefined" :aria-label="busy ? 'Loading' : undefined"></div>
 </template>
 
 <style scoped>

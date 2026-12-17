@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSeoMeta } from '@unhead/vue'
 import SearchForm from '@/components/SearchForm.vue'
 import VehicleSelect from '@/components/VehicleSelect.vue'
 import { useCategoriesStore } from '@/stores/categories'
@@ -8,6 +9,10 @@ import { UNAVAILABLE_TEXT } from '@/config/messages'
 const EXAMPLES = ['brake pads', 'oil filter', '0 986 494 105']
 const categoriesStore = useCategoriesStore()
 const { items: categories, error } = storeToRefs(categoriesStore)
+
+useSeoMeta({
+  description: 'Auto parts catalog: search by part number or name, browse by category, and see which parts fit your vehicle.',
+})
 </script>
 
 <template>
